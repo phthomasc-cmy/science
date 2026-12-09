@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>觀課教案表 — 單元三：生物多樣性</title>
+    <!-- 引入 Tailwind CSS 以進行響應式與現代化排版 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Noto Sans TC 字體以確保繁體中文顯示清晰美觀 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* 設定預設字體與列印樣式 */
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        /* 模擬 A4 紙張視覺效果 */
+        .a4-container {
+            max-width: 210mm;
+            margin: 0 auto;
+            background: #ffffff;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 可編輯輸入框底線樣式 */
+        .line-input {
+            border: none;
+            border-bottom: 1.5px solid #9ca3af;
+            background: transparent;
+            padding: 2px 6px;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+        .line-input:focus {
+            outline: none;
+            border-bottom-color: #059669;
+            background-color: #ecfdf5;
+        }
+
+        /* 多行填寫區横線筆記效果 */
+        .lined-textarea {
+            width: 100%;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            padding: 8px 12px;
+            line-height: 1.8rem;
+            background-image: linear-gradient(to bottom, transparent 1.75rem, #e5e7eb 1.75rem);
+            background-size: 100% 1.8rem;
+            resize: vertical;
+        }
+        .lined-textarea:focus {
+            outline: none;
+            border-color: #059669;
+            box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.15);
+        }
+
+        /* 列印專用樣式設定 */
+        @media print {
+            body {
+                background-color: #ffffff;
+                margin: 0;
+                padding: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .a4-container {
+                max-width: 100%;
+                width: 100%;
+                box-shadow: none;
+                margin: 0;
+                padding: 0 !important;
+            }
+            .page-break {
+                page-break-before: always;
+                break-before: page;
+            }
+            .avoid-break {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+            .lined-textarea {
+                border: 1px solid #9ca3af;
+                resize: none;
+            }
+        }
+    </style>
+</head>
+<body class="py-6 px-3 sm:px-6">
+
+    <!-- 頂部功能操作列（列印時自動隱藏） -->
+    <div class="no-print max-w-[210mm] mx-auto mb-4 flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+        <div class="flex items-center gap-2 text-sm text-gray-600">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 font-bold">教</span>
+            <div>
+                <p class="font-semibold text-gray-800">可互動編輯與列印版本</p>
+                <p class="text-xs text-gray-500">可直接於頁面輸入內容，或點擊右側按鈕列印／另存 PDF</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="resetForm()" class="px-3.5 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition cursor-pointer">
+                清除填寫內容
+            </button>
+            <button onclick="window.print()" class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm flex items-center gap-2 transition cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                列印 / 儲存為 PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- 主文件內容容器 -->
+    <main class="a4-container p-6 sm:p-10 rounded-xl">
+
+        <!-- 1. 文件標題區 -->
+        <header class="border-b-2 border-emerald-700 pb-4 mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 text-xs font-semibold tracking-wider text-emerald-800 bg-emerald-100 rounded-md mb-2">
+                        科學科觀課教案設計
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
+                        觀課教案表 — 單元三：生物多樣性
+                    </h1>
+                </div>
+                <div class="text-left sm:text-right">
+                    <p class="text-sm font-medium text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
+                        融入價值觀教育：《2026-27 義德及盡責忠誠釋義》
+                    </p>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. 學生背景與已有知識表格 -->
+        <section class="mb-6 avoid-break">
+            <h2 class="text-base font-bold text-emerald-900 bg-emerald-50 border-l-4 border-emerald-600 px-3 py-1.5 rounded-r-md mb-3">
+                一、學情分析與已有知識
+            </h2>
+            <div class="overflow-x-auto border border-gray-300 rounded-lg">
+                <table class="w-full text-sm text-left border-collapse">
+                    <tbody>
+                        <tr class="border-b border-gray-300">
+                            <th class="w-1/4 sm:w-1/5 bg-gray-100 font-semibold text-gray-800 p-3 border-r border-gray-300 align-top">
+                                學生能力
+                            </th>
+                            <td class="p-3 text-gray-700 leading-relaxed">
+                                學生學習動機一般，但對認識不同生物的特徵有興趣，具備基本的分組合作經驗。
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="bg-gray-100 font-semibold text-gray-800 p-3 border-r border-gray-300 align-top">
+                                學生已有知識
+                            </th>
+                            <td class="p-3 text-gray-700">
+                                <ul class="list-disc list-inside space-y-1">
+                                    <li>動物和植物的分類方式</li>
+                                    <li>生物的七個重要功能</li>
+                                    <li>生物多樣性的重要</li>
+                                </ul>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 3. 學習目標 -->
+        <section class="mb-6 avoid-break">
+            <h2 class="text-base font-bold text-emerald-900 bg-emerald-50 border-l-4 border-emerald-600 px-3 py-1.5 rounded-r-md mb-3">
+                二、學習目標（融入「義德」與「盡責忠誠」品格強項）
+            </h2>
+            <div class="grid grid-cols-1 gap-3 border border-gray-300 rounded-lg p-4 bg-white text-sm">
+                <!-- 知識層面 -->
+                <div class="pb-3 border-b border-gray-200">
+                    <h3 class="font-bold text-gray-900 mb-1.5 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                        知識範疇
+                    </h3>
+                    <ul class="list-disc list-inside text-gray-700 space-y-1 pl-2">
+                        <li>學生能指出人類活動怎樣減少生物多樣性</li>
+                        <li>學生能指出有甚麼方法保育野生生物</li>
+                        <li>學生能指出國家和香港制定了哪些保育野生生物的方案</li>
+                        <li>學生能指出一些保護國家瀕危動物的例子</li>
+                    </ul>
+                </div>
+
+                <!-- 技能與態度 -->
+                <div class="pb-3 border-b border-gray-200">
+                    <h3 class="font-bold text-gray-900 mb-1.5 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-600"></span>
+                        技能與態度（融入「盡責忠誠」品格強項）
+                    </h3>
+                    <ul class="space-y-1.5 text-gray-700 pl-2">
+                        <li class="flex items-start gap-1.5">
+                            <span class="shrink-0 font-semibold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded text-xs mt-0.5">克盡己任</span>
+                            <span>學生能於課前或課堂中準時完成指定學習任務，並在小組討論中盡力完成崗位內的職責（如組長、記錄員、匯報員）。</span>
+                        </li>
+                        <li class="flex items-start gap-1.5">
+                            <span class="shrink-0 font-semibold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded text-xs mt-0.5">誠實守信</span>
+                            <span>學生能以誠實及負責任的態度搜集和引用資料，不抄襲並如實匯報討論結果。</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 價值觀 -->
+                <div>
+                    <h3 class="font-bold text-gray-900 mb-1.5 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                        價值觀（融入「義德」與「樂於承擔」行動指標）
+                    </h3>
+                    <ul class="space-y-1.5 text-gray-700 pl-2">
+                        <li class="flex items-start gap-1.5">
+                            <span class="shrink-0 font-semibold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded text-xs mt-0.5">義德精神</span>
+                            <span>學生能夠明白愛護大自然的重要性，並建立<strong>維護生態正義與環境公義（義德）</strong>的意識，理解人類有責任與萬物共享地球資源。</span>
+                        </li>
+                        <li class="flex items-start gap-1.5">
+                            <span class="shrink-0 font-semibold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded text-xs mt-0.5">樂於承擔</span>
+                            <span>學生能主動尋找其他學習資源和課外資料，並<strong>樂於承擔公民責任</strong>，在日常生活中實踐保育及愛護環境的行動。</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 課堂安排／流程表（40分鐘） -->
+        <section class="mb-8">
+            <div class="flex items-center justify-between bg-emerald-50 border-l-4 border-emerald-600 px-3 py-1.5 rounded-r-md mb-3">
+                <h2 class="text-base font-bold text-emerald-900">
+                    三、課堂安排／流程
+                </h2>
+                <span class="text-xs font-semibold text-emerald-800 bg-white px-2.5 py-0.5 rounded border border-emerald-200">
+                    總課時：40 分鐘
+                </span>
+            </div>
+
+            <div class="overflow-x-auto border border-gray-300 rounded-lg">
+                <table class="w-full text-sm text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-100 text-gray-800 border-b border-gray-300">
+                            <th class="w-20 sm:w-24 p-3 font-bold border-r border-gray-300 text-center">預計時間</th>
+                            <th class="w-1/2 p-3 font-bold border-r border-gray-300">教學活動內容概述</th>
+                            <th class="p-3 font-bold">價值觀／品格培養融入點</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-300">
+                        <!-- 步驟 1 -->
+                        <tr class="avoid-break">
+                            <td class="p-3 font-semibold text-center text-gray-800 border-r border-gray-300 align-top bg-gray-50/50">
+                                3 分鐘
+                            </td>
+                            <td class="p-3 text-gray-700 border-r border-gray-300 align-top">
+                                <p class="font-bold text-gray-900 mb-1">課前準備</p>
+                                <p>學生準時進入課室並備妥課本及文具。</p>
+                            </td>
+                            <td class="p-3 text-gray-700 align-top">
+                                <span class="inline-block font-semibold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded text-xs mb-1">【克盡己任】</span>
+                                <p>培養準時上課、做好課前準備的責任感。</p>
+                            </td>
+                        </tr>
+
+                        <!-- 步驟 2 -->
+                        <tr class="avoid-break">
+                            <td class="p-3 font-semibold text-center text-gray-800 border-r border-gray-300 align-top bg-gray-50/50">
+                                3 分鐘
+                            </td>
+                            <td class="p-3 text-gray-700 border-r border-gray-300 align-top">
+                                <p class="font-bold text-gray-900 mb-1">引入及簡介</p>
+                                <p>老師簡介課堂目標、流程及分組崗位要求。</p>
+                            </td>
+                            <td class="p-3 text-gray-700 align-top">
+                                <span class="inline-block font-semibold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded text-xs mb-1">【樂於承擔】</span>
+                                <p>鼓勵學生在小組內主動擔任不同崗位（如組長、計時員、記錄員、匯報員）。</p>
+                            </td>
+                        </tr>
+
+                        <!-- 步驟 3 -->
+                        <tr class="avoid-break">
+                            <td class="p-3 font-semibold text-center text-gray-800 border-r border-gray-300 align-top bg-gray-50/50">
+                                2 分鐘
+                            </td>
+                            <td class="p-3 text-gray-700 border-r border-gray-300 align-top">
+                                <p class="font-bold text-gray-900 mb-1">重溫已有知識</p>
+                                <p>老師透過快問快答，重溫人類活動怎樣減少生物多樣性（如過度捕獵、破壞棲息地）。</p>
+                            </td>
+                            <td class="p-3 text-gray-700 align-top">
+                                <span class="inline-block font-semibold text-teal-800 bg-teal-100 px-1.5 py-0.5 rounded text-xs mb-1">【義德】</span>
+                                <p>引導學生反思人類活動對其他物種生存權益的影響，建立尊重萬物生存權的意識。</p>
+                            </td>
+                        </tr>
+
+                        <!-- 步驟 4 -->
+                        <tr class="avoid-break">
+                            <td class="p-3 font-semibold text-center text-gray-800 border-r border-gray-300 align-top bg-gray-50/50">
+                                12 分鐘
+                            </td>
+                            <td class="p-3 text-gray-700 border-r border-gray-300 align-top">
+                                <p class="font-bold text-gray-900 mb-1">講授與案例分析</p>
+                                <p>介紹國家和香港現時保護野生生物的方法（如設立自然保護區、立法保護），並舉出保護國家瀕危動物（如大熊貓、中華白海豚）的例子。</p>
+                            </td>
+                            <td class="p-3 text-gray-700 align-top">
+                                <span class="inline-block font-semibold text-teal-800 bg-teal-100 px-1.5 py-0.5 rounded text-xs mb-1">【義德與公民責任】</span>
+                                <p>強調政府與公民共同承擔保育責任，維護自然生態的公平與可持續發展。</p>
+                            </td>
+                        </tr>
+
+                        <!-- 步驟 5 -->
+                        <tr class="avoid-break">
+                            <td class="p-3 font-semibold text-center text-gray-800 border-r border-gray-300 align-top bg-gray-50/50">
+                                15 分鐘
+                            </td>
+                            <td class="p-3 text-gray-700 border-r border-gray-300 align-top">
+                                <p class="font-bold text-gray-900 mb-1">專題小組討論及匯報</p>
+                                <p>學生按老師指引分組討論「如何保護香港珍稀或獨有物種（如盧氏小樹蛙、香港茶）」，填寫《專題討論記錄表》，並向全班匯報結果。</p>
+                            </td>
+                            <td class="p-3 text-gray-700 align-top space-y-2">
+                                <div>
+                                    <span class="inline-block font-semibold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded text-xs">【樂於承擔】</span>
+                                    <span class="block mt-0.5">鼓勵學生擔任領導或協調角色，共同策劃保育行動方案。</span>
+                                </div>
+                                <div>
+                                    <span class="inline-block font-semibold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded text-xs">【克盡己任】</span>
+                                    <span class="block mt-0.5">要求各組員在限時內盡力完成各自崗位任務並準時提交記錄表。</span>
+                                </div>
+                                <div>
+                                    <span class="inline-block font-semibold text-blue-800 bg-blue-100 px-1.5 py-0.5 rounded text-xs">【誠實守信】</span>
+                                    <span class="block mt-0.5">提醒學生根據真實科學資料提出建議，匯報時實事求是。</span>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- 步驟 6 -->
+                        <tr class="avoid-break">
+                            <td class="p-3 font-semibold text-center text-gray-800 border-r border-gray-300 align-top bg-gray-50/50">
+                                5 分鐘
+                            </td>
+                            <td class="p-3 text-gray-700 border-r border-gray-300 align-top">
+                                <p class="font-bold text-gray-900 mb-1">課堂總結及反思</p>
+                                <p>老師總結保育生物多樣性的核心方法，並邀請學生寫下一項個人在日常生活中可實踐的「保育承諾」。</p>
+                            </td>
+                            <td class="p-3 text-gray-700 align-top">
+                                <span class="inline-block font-semibold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded text-xs mb-1">【誠實守信／樂於承擔】</span>
+                                <p>將課堂知識轉化為個人承諾，鼓勵學生盡力履行對大自然的公民責任。</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 分頁線（列印時自動將附錄工作紙置於新的一頁，方便獨立派發） -->
+        <div class="page-break"></div>
+
+        <!-- 5. 附錄工作紙：【專題討論記錄表】 -->
+        <section class="border-2 border-gray-800 rounded-xl p-5 sm:p-7 bg-white">
+            <!-- 工作紙頁首 -->
+            <div class="border-b-2 border-dashed border-gray-400 pb-4 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="px-2.5 py-0.5 text-xs font-bold text-white bg-gray-800 rounded">
+                        附錄工作紙
+                    </span>
+                    <span class="text-xs font-medium text-gray-500">
+                        單元三：生物多樣性（價值觀教育融入學習單）
+                    </span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-4">
+                    【專題討論記錄表】守護香港瑰寶：獨有物種保育行動
+                </h2>
+
+                <!-- 班別與組別填寫欄 -->
+                <div class="flex flex-wrap items-center gap-6 text-sm font-medium text-gray-800">
+                    <div class="flex items-center gap-2">
+                        <label for="class-input">班別：</label>
+                        <input id="class-input" type="text" class="line-input w-24 text-center font-semibold" placeholder="例如：2A">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label for="group-input">組別：</label>
+                        <input id="group-input" type="text" class="line-input w-24 text-center font-semibold" placeholder="例如：第 1 組">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 組員及崗位分配 -->
+            <div class="mb-6 bg-gray-50 border border-gray-300 rounded-lg p-4 avoid-break">
+                <h3 class="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2">
+                    <span>組員及崗位分配</span>
+                    <span class="text-xs font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
+                        【樂於承擔】主動擔任不同角色
+                    </span>
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                    <div class="flex items-center gap-2">
+                        <span class="font-semibold text-gray-700 shrink-0">• 組長（協調討論）：</span>
+                        <input type="text" class="line-input flex-1" placeholder="學生姓名">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-semibold text-gray-700 shrink-0">• 記錄員（整理重點）：</span>
+                        <input type="text" class="line-input flex-1" placeholder="學生姓名">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-semibold text-gray-700 shrink-0">• 匯報員（分享成果）：</span>
+                        <input type="text" class="line-input flex-1" placeholder="學生姓名">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-semibold text-gray-700 shrink-0">• 計時員（控制進度）：</span>
+                        <input type="text" class="line-input flex-1" placeholder="學生姓名">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 討論任務題目 -->
+            <div class="space-y-5 mb-6">
+                <h3 class="text-base font-bold text-gray-900 border-l-4 border-gray-800 pl-2.5">
+                    討論任務
+                </h3>
+
+                <!-- 題目 1 -->
+                <div class="avoid-break">
+                    <label class="block text-sm font-bold text-gray-800 mb-1.5">
+                        1. 我們組選擇的香港獨有／珍稀物種是：
+                    </label>
+                    <input type="text" class="line-input w-full text-sm py-1.5" placeholder="例如：盧氏小樹蛙、香港茶、中華白海豚、黑臉琵鷺...">
+                </div>
+
+                <!-- 題目 2 -->
+                <div class="avoid-break">
+                    <label class="block text-sm font-bold text-gray-800 mb-1.5">
+                        2. 該物種正面對甚麼威脅？（人類活動怎樣影響牠的生存權益？）
+                    </label>
+                    <textarea rows="3" class="lined-textarea text-sm" placeholder="請寫下具體威脅（例如：城市發展導致棲息地減少、水質污染、非法捕獵等）..."></textarea>
+                </div>
+
+                <!-- 題目 3 -->
+                <div class="avoid-break">
+                    <label class="block text-sm font-bold text-gray-800 mb-1.5">
+                        3. 作為負責任的公民，我們可以採取甚麼具體保育行動？（個人層面／學校及社區層面）
+                    </label>
+                    <textarea rows="4" class="lined-textarea text-sm" placeholder="• 個人層面：&#10;• 學校及社區層面："></textarea>
+                </div>
+            </div>
+
+            <!-- 課堂表現自評 -->
+            <div class="bg-emerald-50/70 border border-emerald-300 rounded-lg p-4 avoid-break">
+                <h3 class="text-sm font-bold text-emerald-950 mb-2.5 flex flex-wrap items-center gap-2">
+                    <span>課堂表現自評</span>
+                    <span class="text-xs font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">
+                        【克盡己任】與【誠實守信】
+                    </span>
+                </h3>
+                <div class="space-y-2.5 text-sm text-gray-800">
+                    <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                        <input type="checkbox" class="mt-1 w-4 h-4 accent-emerald-600 rounded border-gray-400">
+                        <span>我能準時並盡力完成崗位內的任務。</span>
+                    </label>
+                    <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                        <input type="checkbox" class="mt-1 w-4 h-4 accent-emerald-600 rounded border-gray-400">
+                        <span>我們組的資料搜集與討論結果真實可靠，沒有抄襲。</span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 簡單的清除表單功能腳本 -->
+    <script>
+        function resetForm() {
+            // 清除所有文字輸入框、多行文字框與核取方塊
+            const inputs = document.querySelectorAll('input[type="text"], textarea');
+            inputs.forEach(input => input.value = '');
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(cb => cb.checked = false);
+        }
+    </script>
+</body>
+</html>
