@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Circuits as Waterfalls — Potential Energy Model (S2 Science)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --blue: #2563eb;
+      --cyan: #0284c7;
+      --amber: #d97706;
+      --green: #16a34a;
+      --red: #dc2626;
+      --canvas-bg: #0f172a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 22px 16px 44px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .badge-s2 {
+      display: inline-block;
+      background: #fef3c7;
+      color: #b45309;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    header h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    /* Core Analogy Cards */
+    .analogy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .analogy-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .analogy-card.pump { border-top-color: #eab308; }
+    .analogy-card.height { border-top-color: var(--amber); }
+    .analogy-card.flow { border-top-color: var(--blue); }
+    .analogy-card.wheel { border-top-color: var(--cyan); }
+
+    .analogy-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .analogy-card p {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    /* Mode Switcher */
+    .tabs-wrap {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 20px;
+      border-radius: 7px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .sim-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sim-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .trace-group {
+      display: none;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .trace-group.visible { display: flex; }
+
+    .divider-v {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    .small-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+
+    .small-btn:hover { background: #f1f5f9; color: var(--text); }
+    .small-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+    .small-btn.trace-active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .small-btn.follow-active { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .small-btn.danger-active { background: var(--red); color: #fff; border-color: var(--red); }
+
+    .canvas-wrap {
+      background: var(--canvas-bg);
+      padding: 8px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 800 / 470;
+      border-radius: 8px;
+    }
+
+    .status-banner {
+      display: none;
+      padding: 8px 14px;
+      background: #fef2f2;
+      border-top: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .status-banner.visible { display: block; }
+
+    .trace-caption {
+      display: none;
+      padding: 8px 14px;
+      background: #eff6ff;
+      border-top: 1px solid #dbeafe;
+      color: #1e40af;
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+
+    .trace-caption.visible { display: block; }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 9px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.81rem;
+      color: var(--muted);
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Rules Panel */
+    .rules-panel {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rules-panel h3 {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .rule-box {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+
+    .rule-voltage { border-left-color: var(--amber); }
+    .rule-current { border-left-color: var(--blue); }
+
+    .rule-title {
+      font-weight: 700;
+      font-size: 0.86rem;
+      margin-bottom: 6px;
+    }
+
+    .rule-voltage .rule-title { color: var(--amber); }
+    .rule-current .rule-title { color: var(--blue); }
+
+    .math-block {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      margin-bottom: 7px;
+    }
+
+    .math-formula {
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .math-formula sub, .summary-section sub {
+      font-size: 0.72em;
+      font-weight: 600;
+    }
+
+    .math-values {
+      font-family: "Consolas", "SFMono-Regular", monospace;
+      font-size: 0.86rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .math-water {
+      font-size: 0.78rem;
+      color: var(--cyan);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .rule-desc {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    /* Mini Circuit Match Card */
+    .circuit-ref-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .circuit-ref-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .circuit-ref-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    /* Bottom Grid */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .section-card h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th { background: #f8fafc; font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Quiz */
+    .quiz-item {
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quiz-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .quiz-q {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .quiz-opts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quiz-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quiz-btn:hover { background: #e2e8f0; }
+    .quiz-btn.correct { background: #dcfce7; border-color: #22c55e; color: #166534; }
+    .quiz-btn.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+
+    .quiz-fb {
+      margin-top: 5px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    .quiz-fb.ok { color: var(--green); }
+    .quiz-fb.no { color: var(--red); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge-s2">HK S2 Science • Potential Energy &amp; Water Height Model</span>
+      <h1>Pump Up, Fall Down: Understanding Voltage &amp; Current</h1>
+      <p>Think of Voltage as <strong>height (potential energy)</strong>. The cell pumps every drop up to the same height, then it falls down!</p>
+    </header>
+
+    <section class="analogy-grid">
+      <div class="analogy-card pump">
+        <div class="analogy-title">🚰 Water Pump = 🔋 Electric Cell (6 V)</div>
+        <p>Pumps water from the bottom (<strong>0 m</strong>) up to the top (<strong>6 m</strong>). <strong>Every drop</strong> lifted up gets the exact same potential energy (<strong>6 V</strong>).</p>
+      </div>
+      <div class="analogy-card height">
+        <div class="analogy-title">📏 Height Drop = ⚡ Voltage (V)</div>
+        <p>When water falls down through a wheel, it loses height (potential energy). A bigger drop means a higher <strong>voltage</strong>.</p>
+      </div>
+      <div class="analogy-card flow">
+        <div class="analogy-title">🌊 Flow Rate = ⚡ Current (I, in A)</div>
+        <p>How many water drops pass a point each second (measured in <strong>L/s</strong> or <strong>Amperes, A</strong>).</p>
+      </div>
+      <div class="analogy-card wheel">
+        <div class="analogy-title">⚙️ Water Wheel = 💡 Light Bulb</div>
+        <p>Falling water hits the wheel and makes it spin. The energy lost by the falling water turns into light/motion!</p>
+      </div>
+    </section>
+
+    <div class="tabs-wrap">
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-series" onclick="setMode('series')">1. Series (2-Step Waterfall)</button>
+        <button class="tab-btn" id="tab-parallel" onclick="setMode('parallel')">2. Parallel (2 Slides Side-by-Side)</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="card">
+        <div class="sim-toolbar">
+          <span class="sim-title" id="sim-title">Series: Two Steps Down</span>
+          <div class="btn-group">
+            <div class="trace-group" id="trace-group">
+              <button class="small-btn trace-active" id="trace-all" onclick="setTrace('all')">All Paths</button>
+              <button class="small-btn" id="trace-b1" onclick="setTrace('b1')">Slide 1</button>
+              <button class="small-btn" id="trace-b2" onclick="setTrace('b2')">Slide 2</button>
+              <div class="divider-v"></div>
+            </div>
+            <button class="small-btn follow-active" id="btn-follow" onclick="toggleFollow()">🔍 Track 1 Drop</button>
+            <button class="small-btn" id="btn-break" onclick="toggleBreak()">🔧 Block Wheel 1</button>
+            <button class="small-btn" id="btn-pause" onclick="togglePause()">Pause</button>
+            <button class="small-btn" id="btn-slow" onclick="toggleSlow()">Slow Mo</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="heightCanvas"></canvas>
+        </div>
+
+        <div class="status-banner" id="status-banner"></div>
+        <div class="trace-caption" id="trace-caption"></div>
+
+        <div class="legend-bar">
+          <div class="legend-items">
+            <div class="legend-item">
+              <span class="dot" style="background: #facc15;"></span>
+              <span>Top Height: 6 m (6 V energy)</span>
+            </div>
+            <div class="legend-item">
+              <span class="dot" style="background: #fb923c;"></span>
+              <span>Middle Shelf: 2 m (2 V energy)</span>
+            </div>
+            <div class="legend-item">
+              <span class="dot" style="background: #38bdf8;"></span>
+              <span>Ground: 0 m (0 V energy)</span>
+            </div>
+          </div>
+          <div>Pump lifts water <strong>UP</strong> → Water falls <strong>DOWN</strong></div>
+        </div>
+      </div>
+
+      <div class="card rules-panel">
+        <h3 id="panel-heading">Series Waterfall Rules</h3>
+
+        <div class="rule-box rule-voltage">
+          <div class="rule-title">Voltage = Height Drop (Potential Energy)</div>
+          <div class="math-block">
+            <div class="math-formula" id="rule-v-formula">V<sub>cell</sub> = V<sub>1</sub> + V<sub>2</sub></div>
+            <div class="math-values" id="rule-v-values">6 V = 4 V + 2 V</div>
+            <div class="math-water" id="rule-v-water">📏 Lift 6 m = Drop 4 m + Drop 2 m</div>
+          </div>
+          <p class="rule-desc" id="rule-v-desc"></p>
+        </div>
+
+        <div class="rule-box rule-current">
+          <div class="rule-title">Current = Water Flow Rate</div>
+          <div class="math-block">
+            <div class="math-formula" id="rule-c-formula">I<sub>1</sub> = I<sub>2</sub> = I<sub>3</sub></div>
+            <div class="math-values" id="rule-c-values">2 A = 2 A = 2 A</div>
+            <div class="math-water" id="rule-c-water">🌊 Flow: 2 L/s = 2 L/s = 2 L/s</div>
+          </div>
+          <p class="rule-desc" id="rule-c-desc"></p>
+        </div>
+
+        <!-- Matching Textbook Circuit Diagram -->
+        <div class="circuit-ref-box">
+          <div class="circuit-ref-title" id="svg-title">Matching HK S2 Circuit Diagram (Series)</div>
+
+          <!-- Series SVG -->
+          <svg id="svg-series" viewBox="0 0 320 155">
+            <rect x="40" y="25" width="240" height="105" fill="none" stroke="#334155" stroke-width="2.5"/>
+            <!-- Cell -->
+            <rect x="145" y="12" width="30" height="24" fill="#fff"/>
+            <line x1="154" y1="18" x2="154" y2="32" stroke="#475569" stroke-width="3.5"/>
+            <line x1="166" y1="12" x2="166" y2="38" stroke="#d97706" stroke-width="2.2"/>
+            <text x="174" y="18" font-size="10" font-weight="bold" fill="#d97706">+</text>
+            <text x="142" y="18" font-size="10" font-weight="bold" fill="#475569">−</text>
+            <text x="160" y="50" font-size="9.5" text-anchor="middle" fill="#334155" font-weight="600">Cell (6 V)</text>
+
+            <!-- Bulb 1 -->
+            <circle cx="215" cy="130" r="11" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+            <line x1="208" y1="123" x2="222" y2="137" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="222" y1="123" x2="208" y2="137" stroke="#0f172a" stroke-width="1.8"/>
+            <text x="215" y="150" font-size="9.5" text-anchor="middle" fill="#b45309" font-weight="700">Bulb 1 (4 V)</text>
+
+            <!-- Bulb 2 -->
+            <circle cx="105" cy="130" r="11" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+            <line x1="98" y1="123" x2="112" y2="137" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="112" y1="123" x2="98" y2="137" stroke="#0f172a" stroke-width="1.8"/>
+            <text x="105" y="150" font-size="9.5" text-anchor="middle" fill="#b45309" font-weight="700">Bulb 2 (2 V)</text>
+
+            <!-- Ammeters -->
+            <circle cx="280" cy="77" r="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+            <text x="280" y="80.5" font-size="9" text-anchor="middle" fill="#2563eb" font-weight="bold">A</text>
+            <text x="295" y="80" font-size="9" fill="#2563eb" font-weight="700">2A</text>
+
+            <circle cx="160" cy="130" r="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+            <text x="160" y="133.5" font-size="9" text-anchor="middle" fill="#2563eb" font-weight="bold">A</text>
+
+            <circle cx="40" cy="77" r="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+            <text x="40" y="80.5" font-size="9" text-anchor="middle" fill="#2563eb" font-weight="bold">A</text>
+            <text x="10" y="80" font-size="9" fill="#2563eb" font-weight="700">2A</text>
+          </svg>
+
+          <!-- Parallel SVG -->
+          <svg id="svg-parallel" viewBox="0 0 320 155" style="display:none;">
+            <polyline points="45,82 45,22 275,22 275,82" fill="none" stroke="#334155" stroke-width="2.5"/>
+            <line x1="45" y1="82" x2="275" y2="82" stroke="#334155" stroke-width="2.5"/>
+            <polyline points="275,82 275,132 45,132 45,82" fill="none" stroke="#334155" stroke-width="2.5"/>
+
+            <!-- Cell -->
+            <rect x="145" y="10" width="30" height="24" fill="#fff"/>
+            <line x1="154" y1="15" x2="154" y2="29" stroke="#475569" stroke-width="3.5"/>
+            <line x1="166" y1="9" x2="166" y2="35" stroke="#d97706" stroke-width="2.2"/>
+            <text x="174" y="16" font-size="10" font-weight="bold" fill="#d97706">+</text>
+            <text x="142" y="16" font-size="10" font-weight="bold" fill="#475569">−</text>
+            <text x="160" y="47" font-size="9.5" text-anchor="middle" fill="#334155" font-weight="600">Cell (6 V)</text>
+
+            <!-- Bulb 1 -->
+            <circle cx="150" cy="82" r="11" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+            <line x1="143" y1="75" x2="157" y2="89" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="157" y1="75" x2="143" y2="89" stroke="#0f172a" stroke-width="1.8"/>
+            <text x="150" y="104" font-size="9.5" text-anchor="middle" fill="#b45309" font-weight="700">Bulb 1 (6 V)</text>
+
+            <!-- Bulb 2 -->
+            <circle cx="150" cy="132" r="11" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+            <line x1="143" y1="125" x2="157" y2="139" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="157" y1="125" x2="143" y2="139" stroke="#0f172a" stroke-width="1.8"/>
+            <text x="150" y="152" font-size="9.5" text-anchor="middle" fill="#b45309" font-weight="700">Bulb 2 (6 V)</text>
+
+            <!-- Ammeters -->
+            <circle cx="275" cy="52" r="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+            <text x="275" y="55.5" font-size="9" text-anchor="middle" fill="#2563eb" font-weight="bold">A</text>
+            <text x="288" y="55" font-size="9" fill="#2563eb" font-weight="700">3A</text>
+
+            <circle cx="225" cy="82" r="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+            <text x="225" y="85.5" font-size="9" text-anchor="middle" fill="#2563eb" font-weight="bold">A</text>
+            <text x="225" y="70" font-size="9" text-anchor="middle" fill="#2563eb" font-weight="700">2A</text>
+
+            <circle cx="225" cy="132" r="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+            <text x="225" y="135.5" font-size="9" text-anchor="middle" fill="#2563eb" font-weight="bold">A</text>
+            <text x="225" y="120" font-size="9" text-anchor="middle" fill="#2563eb" font-weight="700">1A</text>
+
+            <circle cx="45" cy="82" r="4" fill="#0f172a"/>
+            <circle cx="275" cy="82" r="4" fill="#0f172a"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-grid">
+      <section class="section-card summary-section">
+        <h2>Summary: Height Model vs Electricity</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Rule</th>
+              <th>Series (2-Step Waterfall)</th>
+              <th>Parallel (2 Separate Slides)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Height Drop (Voltage)</strong></td>
+              <td>Drops add up to total height:<br><strong>6 V = 4 V + 2 V</strong></td>
+              <td>Both slides fall from 6 m to 0 m:<br><strong>6 V = 6 V = 6 V</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Water Flow (Current)</strong></td>
+              <td>One path, same flow everywhere:<br><strong>I<sub>1</sub> = I<sub>2</sub> = I<sub>3</sub></strong></td>
+              <td>Stream splits at the top &amp; rejoins:<br><strong>I<sub>main</sub> = I<sub>1</sub> + I<sub>2</sub></strong></td>
+            </tr>
+            <tr>
+              <td><strong>If Wheel 1 blocks</strong></td>
+              <td>All water stops flowing (0 A)</td>
+              <td>Slide 2 still flows &amp; drops 6 m!</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section-card">
+        <h2>Quick Check for S2</h2>
+
+        <div class="quiz-item">
+          <div class="quiz-q">1. When water particles go UP the 6 V pump, what happens to their potential energy?</div>
+          <div class="quiz-opts">
+            <button class="quiz-btn" onclick="checkQuiz(1, true, this, 'Correct! The pump lifts every drop to the same height, so each gets 6 V of potential energy.')">Every drop gets the same 6 V</button>
+            <button class="quiz-btn" onclick="checkQuiz(1, false, this, 'Not quite! The pump pushes ALL drops up to the top tank (6 m / 6 V).')">Only some drops get 6 V</button>
+          </div>
+          <div class="quiz-fb" id="qfb-1"></div>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q">2. In the series waterfall, water starts at 6 m. Wheel 1 drops 4 m. How high is the shelf before Wheel 2?</div>
+          <div class="quiz-opts">
+            <button class="quiz-btn" onclick="checkQuiz(2, false, this, 'Check the subtraction: 6 m − 4 m = ?')">0 m (0 V)</button>
+            <button class="quiz-btn" onclick="checkQuiz(2, true, this, 'Spot on! 6 m − 4 m = 2 m left for Wheel 2 (so V₂ = 2 V).')">2 m (2 V)</button>
+            <button class="quiz-btn" onclick="checkQuiz(2, false, this, 'It already used 4 m at Wheel 1!')">6 m (6 V)</button>
+          </div>
+          <div class="quiz-fb" id="qfb-2"></div>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q">3. Why does Slide 2 in a parallel circuit still get 6 V even if Slide 1 gets more water (2 A vs 1 A)?</div>
+          <div class="quiz-opts">
+            <button class="quiz-btn" onclick="checkQuiz(3, true, this, 'Yes! Both slides start at 6 m and drop all the way down to 0 m independently.')">Both fall from 6 m to 0 m</button>
+            <button class="quiz-btn" onclick="checkQuiz(3, false, this, 'Water flow (current) splits, NOT the height of the waterfall!')">Slide 2 steals energy from Slide 1</button>
+          </div>
+          <div class="quiz-fb" id="qfb-3"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("heightCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const LOGICAL_W = 800;
+    const LOGICAL_H = 470;
+
+    // Height coordinates: 50px per Volt (meter)
+    const Y_TOP = 85;    // 6 m (6 V)
+    const Y_MID = 285;   // 2 m (2 V)
+    const Y_GND = 385;   // 0 m (0 V)
+
+    const V_CELL = 6;
+    const SERIES_I = 2, SERIES_V1 = 4, SERIES_V2 = 2;
+    const PARALLEL_I_MAIN = 3, PARALLEL_I1 = 2, PARALLEL_I2 = 1;
+
+    let mode = "series";
+    let tracePath = "all";
+    let followDrop = true;
+    let paused = false;
+    let slowMo = false;
+    let branch1Broken = false;
+
+    let particles = [];
+    let routeAccumulator = 0;
+    let pumpAngle = 0;
+    let wheel1Angle = 0;
+    let wheel2Angle = 0;
+    let lastTime = performance.now();
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = LOGICAL_W * dpr;
+      canvas.height = LOGICAL_H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    // Paths in elevation space
+    const SERIES_PTS = [
+      { x: 175, y: Y_GND },
+      { x: 175, y: Y_TOP }, // Pump lifts UP to 6m
+      { x: 400, y: Y_TOP }, // Top shelf (6V)
+      { x: 400, y: Y_MID }, // Drop 1: 4m down (6V -> 2V)
+      { x: 620, y: Y_MID }, // Middle shelf (2V)
+      { x: 620, y: Y_GND }, // Drop 2: 2m down (2V -> 0V)
+      { x: 175, y: Y_GND }  // Ground return (0V)
+    ];
+
+    const PARALLEL_MAIN_PTS = [
+      { x: 400, y: Y_GND }, // Rejoin point
+      { x: 175, y: Y_GND }, // Ground return
+      { x: 175, y: Y_TOP }, // Pump lifts UP to 6m
+      { x: 400, y: Y_TOP }  // Split point at 6m
+    ];
+    const PARALLEL_B1_PTS = [
+      { x: 400, y: Y_TOP }, // Slide 1: straight down 6m -> 0m
+      { x: 400, y: Y_GND }
+    ];
+    const PARALLEL_B2_PTS = [
+      { x: 400, y: Y_TOP }, // Continue on 6m shelf
+      { x: 620, y: Y_TOP },
+      { x: 620, y: Y_GND }, // Slide 2: straight down 6m -> 0m
+      { x: 400, y: Y_GND }  // Return at 0m to rejoin
+    ];
+
+    function polyLength(pts) {
+      let len = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        len += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+      }
+      return len;
+    }
+
+    function pointOnPoly(pts, dist) {
+      let d = dist;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const dx = pts[i + 1].x - pts[i].x;
+        const dy = pts[i + 1].y - pts[i].y;
+        const segLen = Math.hypot(dx, dy);
+        if (d <= segLen || i === pts.length - 2) {
+          const t = Math.max(0, Math.min(1, d / segLen));
+          return {
+            x: pts[i].x + dx * t,
+            y: pts[i].y + dy * t,
+            angle: Math.atan2(dy, dx)
+          };
+        }
+        d -= segLen;
+      }
+      return { x: pts[0].x, y: pts[0].y, angle: 0 };
+    }
+
+    const L_SERIES = polyLength(SERIES_PTS);
+    const L_P_MAIN = polyLength(PARALLEL_MAIN_PTS);
+    const L_P_B1 = polyLength(PARALLEL_B1_PTS);
+    const L_P_B2 = polyLength(PARALLEL_B2_PTS);
+
+    function initParticles() {
+      particles = [];
+      routeAccumulator = 0;
+      const spacing = 46;
+
+      if (mode === "series") {
+        const count = Math.round(L_SERIES / spacing);
+        for (let i = 0; i < count; i++) {
+          particles.push({ seg: "series", dist: (i * L_SERIES) / count, tracked: i === 0 });
+        }
+      } else {
+        const nMain = Math.round(L_P_MAIN / spacing);
+        const nB1 = Math.round(L_P_B1 / spacing);
+        const nB2 = Math.round(L_P_B2 / spacing);
+
+        for (let i = 0; i < nMain; i++) {
+          particles.push({ seg: "main", dist: (i * L_P_MAIN) / nMain, tracked: i === 2 });
+        }
+        for (let i = 0; i < nB1; i++) {
+          particles.push({ seg: "b1", dist: (i * L_P_B1) / nB1, tracked: false });
+        }
+        for (let i = 0; i < nB2; i++) {
+          particles.push({ seg: "b2", dist: (i * L_P_B2) / nB2, tracked: false });
+        }
+      }
+    }
+
+    function energyFromHeight(y) {
+      return Math.max(0, Math.min(V_CELL, V_CELL * (Y_GND - y) / (Y_GND - Y_TOP)));
+    }
+
+    function updateUI() {
+      const heading = document.getElementById("panel-heading");
+      const vFormula = document.getElementById("rule-v-formula");
+      const vValues = document.getElementById("rule-v-values");
+      const vWater = document.getElementById("rule-v-water");
+      const vDesc = document.getElementById("rule-v-desc");
+      const cFormula = document.getElementById("rule-c-formula");
+      const cValues = document.getElementById("rule-c-values");
+      const cWater = document.getElementById("rule-c-water");
+      const cDesc = document.getElementById("rule-c-desc");
+      const banner = document.getElementById("status-banner");
+      const breakBtn = document.getElementById("btn-break");
+
+      breakBtn.classList.toggle("danger-active", branch1Broken);
+      breakBtn.textContent = branch1Broken ? "🔧 Unblock Wheel 1" : "🔧 Block Wheel 1";
+
+      document.getElementById("svg-title").textContent =
+        mode === "series" ? "Matching HK S2 Circuit Diagram (Series)" : "Matching HK S2 Circuit Diagram (Parallel)";
+      document.getElementById("svg-series").style.display = mode === "series" ? "block" : "none";
+      document.getElementById("svg-parallel").style.display = mode === "parallel" ? "block" : "none";
+
+      if (mode === "series") {
+        heading.textContent = "Series Waterfall Rules";
+        vFormula.innerHTML = "V<sub>cell</sub> = V<sub>1</sub> + V<sub>2</sub>";
+        cFormula.innerHTML = "I<sub>1</sub> = I<sub>2</sub> = I<sub>3</sub>";
+
+        if (branch1Broken) {
+          vValues.textContent = "6 V (Pump) — Flow stopped!";
+          vWater.textContent = "📏 Water cannot fall when Wheel 1 is blocked";
+          vDesc.textContent = "Because there is only ONE staircase path, blocking Wheel 1 stops all water everywhere—Wheel 2 stops too!";
+          cValues.textContent = "0 A = 0 A = 0 A";
+          cWater.textContent = "🌊 Flow stopped: 0 L/s everywhere";
+          cDesc.textContent = "No water can return to the pump to be lifted again.";
+          banner.classList.add("visible");
+          banner.textContent = "⚠️ Wheel 1 is blocked! In a series loop, the whole waterfall stops.";
+        } else {
+          vValues.textContent = `${V_CELL} V = ${SERIES_V1} V + ${SERIES_V2} V`;
+          vWater.textContent = `📏 Lift 6 m = Drop 4 m + Drop 2 m`;
+          vDesc.textContent = "Each water drop is lifted 6 m (6 V) by the pump. It drops 4 m to spin Wheel 1, then drops the remaining 2 m to spin Wheel 2.";
+          cValues.textContent = `${SERIES_I} A = ${SERIES_I} A = ${SERIES_I} A`;
+          cWater.textContent = `🌊 Flow: ${SERIES_I} L/s = ${SERIES_I} L/s = ${SERIES_I} L/s`;
+          cDesc.textContent = "Every drop follows the same single path, so the flow rate is identical at the top, middle shelf, and bottom.";
+          banner.classList.remove("visible");
+        }
+      } else {
+        heading.textContent = "Parallel Slides Rules";
+        vFormula.innerHTML = "V<sub>cell</sub> = V<sub>1</sub> = V<sub>2</sub>";
+        cFormula.innerHTML = "I<sub>main</sub> = I<sub>1</sub> + I<sub>2</sub>";
+
+        if (branch1Broken) {
+          vValues.textContent = `${V_CELL} V = ${V_CELL} V (Slide 2 still drops 6 m!)`;
+          vWater.textContent = `📏 Slide 2 still falls full 6 m → 0 m`;
+          vDesc.textContent = "Slide 1 is blocked, so water takes Slide 2 instead and still falls the full 6 m height!";
+          cValues.textContent = `${PARALLEL_I2} A = 0 A + ${PARALLEL_I2} A`;
+          cWater.textContent = `🌊 Flow: ${PARALLEL_I2} L/s = 0 L/s + ${PARALLEL_I2} L/s`;
+          cDesc.textContent = "Slide 1 has 0 L/s, while Slide 2 keeps flowing normally at 1 L/s (1 A).";
+          banner.classList.add("visible");
+          banner.textContent = "✅ Slide 1 is blocked, but Slide 2 STILL falls 6 m and spins Wheel 2 normally!";
+        } else {
+          vValues.textContent = `${V_CELL} V = ${V_CELL} V = ${V_CELL} V`;
+          vWater.textContent = `📏 Lift 6 m = Slide 1 drops 6 m = Slide 2 drops 6 m`;
+          vDesc.textContent = "Every drop goes up 6 m (6 V). Whether a drop takes Slide 1 or Slide 2, it falls ALL 6 m straight back to the ground!";
+          cValues.textContent = `${PARALLEL_I_MAIN} A = ${PARALLEL_I1} A + ${PARALLEL_I2} A`;
+          cWater.textContent = `🌊 Flow: ${PARALLEL_I_MAIN} L/s = ${PARALLEL_I1} L/s + ${PARALLEL_I2} L/s`;
+          cDesc.textContent = "At the top fork, 3 L/s splits into 2 L/s (Slide 1) and 1 L/s (Slide 2), then joins back to 3 L/s at the bottom.";
+          banner.classList.remove("visible");
+        }
+      }
+
+      updateTraceCaption();
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      branch1Broken = false;
+      document.getElementById("tab-series").classList.toggle("active", mode === "series");
+      document.getElementById("tab-parallel").classList.toggle("active", mode === "parallel");
+      document.getElementById("sim-title").textContent =
+        mode === "series" ? "Series: Two Steps Down" : "Parallel: Two Slides Side-by-Side";
+      document.getElementById("trace-group").classList.toggle("visible", mode === "parallel");
+      if (mode === "series") setTrace("all");
+
+      updateUI();
+      initParticles();
+    }
+
+    function setTrace(path) {
+      tracePath = path;
+      document.getElementById("trace-all").classList.toggle("trace-active", path === "all");
+      document.getElementById("trace-b1").classList.toggle("trace-active", path === "b1");
+      document.getElementById("trace-b2").classList.toggle("trace-active", path === "b2");
+      updateTraceCaption();
+    }
+
+    function updateTraceCaption() {
+      const cap = document.getElementById("trace-caption");
+      if (mode !== "parallel" || tracePath === "all") {
+        cap.classList.remove("visible");
+        return;
+      }
+      cap.classList.add("visible");
+      if (tracePath === "b1") {
+        cap.innerHTML = "<strong>Slide 1:</strong> Water is pumped up <strong>6 m (6 V)</strong> → falls straight down <strong>6 m</strong> through Wheel 1 → returns at 0 m (0 V).";
+      } else {
+        cap.innerHTML = "<strong>Slide 2:</strong> Water is pumped up <strong>6 m (6 V)</strong> → travels along the 6 m top shelf → falls straight down <strong>6 m</strong> through Wheel 2 → returns at 0 m (0 V).";
+      }
+    }
+
+    function toggleFollow() {
+      followDrop = !followDrop;
+      document.getElementById("btn-follow").classList.toggle("follow-active", followDrop);
+    }
+
+    function toggleBreak() {
+      branch1Broken = !branch1Broken;
+      updateUI();
+    }
+
+    function togglePause() {
+      paused = !paused;
+      const btn = document.getElementById("btn-pause");
+      btn.textContent = paused ? "Play" : "Pause";
+      btn.classList.toggle("active", paused);
+    }
+
+    function toggleSlow() {
+      slowMo = !slowMo;
+      document.getElementById("btn-slow").classList.toggle("active", slowMo);
+    }
+
+    function stepSimulation(dt) {
+      const speedPerAmp = slowMo ? 15 : 42;
+      const spinFactor = slowMo ? 0.35 : 1;
+
+      if (mode === "series") {
+        if (branch1Broken) return;
+        const v = SERIES_I * speedPerAmp;
+        for (const p of particles) p.dist = (p.dist + v * dt) % L_SERIES;
+
+        pumpAngle += 2.2 * dt * spinFactor;
+        wheel1Angle += 4.2 * dt * spinFactor;
+        wheel2Angle += 2.1 * dt * spinFactor;
+      } else {
+        const activeMainI = branch1Broken ? PARALLEL_I2 : PARALLEL_I_MAIN;
+        const vMain = activeMainI * speedPerAmp;
+        const v1 = branch1Broken ? 0 : PARALLEL_I1 * speedPerAmp;
+        const v2 = PARALLEL_I2 * speedPerAmp;
+
+        pumpAngle += activeMainI * 0.9 * dt * spinFactor;
+        if (!branch1Broken) wheel1Angle += 5.5 * dt * spinFactor;
+        wheel2Angle += 3.0 * dt * spinFactor;
+
+        for (const p of particles) {
+          if (p.seg === "main") {
+            p.dist += vMain * dt;
+            if (p.dist >= L_P_MAIN) {
+              const overshoot = p.dist - L_P_MAIN;
+              if (branch1Broken) {
+                p.seg = "b2";
+                p.dist = overshoot * (v2 / vMain);
+              } else if (p.tracked && tracePath === "b1") {
+                p.seg = "b1";
+                p.dist = overshoot * (v1 / vMain);
+              } else if (p.tracked && tracePath === "b2") {
+                p.seg = "b2";
+                p.dist = overshoot * (v2 / vMain);
+              } else {
+                routeAccumulator += PARALLEL_I1 / PARALLEL_I_MAIN;
+                if (routeAccumulator >= 1) {
+                  routeAccumulator -= 1;
+                  p.seg = "b1";
+                  p.dist = overshoot * (v1 / vMain);
+                } else {
+                  p.seg = "b2";
+                  p.dist = overshoot * (v2 / vMain);
+                }
+              }
+            }
+          } else if (p.seg === "b1") {
+            if (!branch1Broken) {
+              p.dist += v1 * dt;
+              if (p.dist >= L_P_B1) {
+                p.seg = "main";
+                p.dist = (p.dist - L_P_B1) * (vMain / v1);
+              }
+            }
+          } else if (p.seg === "b2") {
+            p.dist += v2 * dt;
+            if (p.dist >= L_P_B2) {
+              p.seg = "main";
+              p.dist = (p.dist - L_P_B2) * (vMain / v2);
+            }
+          }
+        }
+      }
+    }
+
+    // --- Drawing Helpers ---
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawHeightGrid() {
+      // Vertical height ruler on left
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(78, Y_TOP);
+      ctx.lineTo(78, Y_GND);
+      ctx.stroke();
+
+      const levels = [
+        { y: Y_TOP, label: "6 m (6 V)", color: "#facc15", alpha: 0.25 },
+        { y: 185,   label: "4 m (4 V)", color: "#94a3b8", alpha: 0.1 },
+        { y: Y_MID, label: "2 m (2 V)", color: "#fb923c", alpha: mode === "series" ? 0.25 : 0.1 },
+        { y: Y_GND, label: "0 m (0 V)", color: "#38bdf8", alpha: 0.28 }
+      ];
+
+      for (const lv of levels) {
+        ctx.save();
+        ctx.strokeStyle = lv.color;
+        ctx.globalAlpha = lv.alpha;
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(82, lv.y);
+        ctx.lineTo(750, lv.y);
+        ctx.stroke();
+        ctx.restore();
+
+        // Tick
+        ctx.strokeStyle = lv.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(72, lv.y);
+        ctx.lineTo(82, lv.y);
+        ctx.stroke();
+
+        // Label
+        ctx.fillStyle = lv.color;
+        ctx.font = "bold 11.5px Consolas, monospace";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillText(lv.label, 68, lv.y);
+      }
+      ctx.textBaseline = "alphabetic";
+    }
+
+    function drawHeightDropArrow(x, y1, y2, sub, val, color, labelSide = "right") {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2;
+
+      // Vertical line
+      ctx.beginPath();
+      ctx.moveTo(x, y1 + 4);
+      ctx.lineTo(x, y2 - 4);
+      ctx.stroke();
+
+      // Top cap & bottom arrowhead
+      ctx.beginPath();
+      ctx.moveTo(x - 6, y1 + 2);
+      ctx.lineTo(x + 6, y1 + 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x - 5, y2 - 9);
+      ctx.lineTo(x + 5, y2 - 9);
+      ctx.lineTo(x, y2 - 1);
+      ctx.closePath();
+      ctx.fill();
+
+      // If pump (up arrow), reverse arrow tip at top
+      if (sub === "cell") {
+        ctx.beginPath();
+        ctx.moveTo(x - 5, y1 + 9);
+        ctx.lineTo(x + 5, y1 + 9);
+        ctx.lineTo(x, y1 + 1);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      const midY = (y1 + y2) / 2;
+      const bx = labelSide === "left" ? x - 44 : x + 46;
+      drawSubBadge(
+        bx,
+        midY,
+        "V",
+        sub,
+        ` = ${val} V`,
+        "rgba(15, 23, 42, 0.94)",
+        color,
+        "#fde68a"
+      );
+    }
+
+    function drawSubBadge(x, y, base, sub, suffix, bgColor, borderColor, textColor) {
+      const mainFont = "bold 11.5px Consolas, monospace";
+      const subFont = "bold 9px Consolas, monospace";
+
+      ctx.font = mainFont;
+      const wBase = ctx.measureText(base).width;
+      const wSuf = ctx.measureText(suffix).width;
+      ctx.font = subFont;
+      const wSub = ctx.measureText(sub).width;
+
+      const textW = wBase + wSub + wSuf;
+      const boxW = textW + 12;
+      const boxH = 21;
+
+      ctx.fillStyle = bgColor;
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 1.3;
+      roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      const startX = x - textW / 2;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = textColor;
+
+      ctx.font = mainFont;
+      ctx.fillText(base, startX, y + 4);
+      ctx.font = subFont;
+      ctx.fillText(sub, startX + wBase, y + 7);
+      ctx.font = mainFont;
+      ctx.fillText(suffix, startX + wBase + wSub, y + 4);
+    }
+
+    function drawPipe(pts, highlight = false, isThin = false) {
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      if (highlight) {
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+        ctx.lineWidth = 28;
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = highlight ? "#38bdf8" : "#64748b";
+      ctx.lineWidth = isThin ? 18 : 22;
+      ctx.stroke();
+
+      ctx.strokeStyle = "#172554";
+      ctx.lineWidth = isThin ? 12 : 16;
+      ctx.stroke();
+    }
+
+    function drawWaterDrop(pos, energy, isTracked, stopped) {
+      const ratio = Math.max(0, Math.min(1, energy / V_CELL));
+      const fill = ratio > 0.7 ? "#facc15" : ratio > 0.15 ? "#fb923c" : "#38bdf8";
+
+      ctx.save();
+      ctx.translate(pos.x, pos.y);
+
+      if (isTracked && followDrop) {
+        ctx.beginPath();
+        ctx.arc(0, 0, 12.5, 0, Math.PI * 2);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      ctx.save();
+      ctx.rotate(pos.angle);
+      // Teardrop shape
+      ctx.beginPath();
+      ctx.moveTo(10, 0);
+      ctx.quadraticCurveTo(2, -7.5, -4, -6.5);
+      ctx.arc(-4, 0, 6.5, -Math.PI / 2, Math.PI / 2, true);
+      ctx.quadraticCurveTo(2, 7.5, 10, 0);
+      ctx.closePath();
+
+      ctx.fillStyle = stopped ? "#1e3a8a" : "#0284c7";
+      ctx.fill();
+      ctx.strokeStyle = stopped ? "#64748b" : "#7dd3fc";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Potential energy pie inside drop
+      ctx.beginPath();
+      ctx.arc(-2.5, 0, 4.4, 0, Math.PI * 2);
+      ctx.fillStyle = "#0f172a";
+      ctx.fill();
+
+      if (ratio > 0.03) {
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.moveTo(-2.5, 0);
+        ctx.arc(-2.5, 0, 3.8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(-2.5, 0, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Floating live Voltage/PE tag for tracked drop
+      if (isTracked && followDrop) {
+        const tag = `${energy.toFixed(1)} V`;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.2;
+        roundRect(-22, -28, 44, 16, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = fill;
+        ctx.font = "bold 10px Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(tag, 0, -17);
+      }
+
+      ctx.restore();
+    }
+
+    function drawPump(x, y) {
+      // Lift column highlight
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.arc(x, y, 25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(pumpAngle);
+      ctx.strokeStyle = "#fde68a";
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 4; i++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(17, 4);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.arc(0, 0, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Label inside open loop space
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("Water Pump", x + 32, y - 5);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "11px sans-serif";
+      ctx.fillText("(Cell: lifts +6 V)", x + 32, y + 11);
+      ctx.fillStyle = "#facc15";
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText("↑ Pushes UP", x + 32, y + 28);
+    }
+
+    function drawWheel(x, y, label, angle, isBroken = false) {
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = isBroken ? "#ef4444" : "#38bdf8";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(x, y, 23, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.strokeStyle = isBroken ? "#94a3b8" : "#cbd5e1";
+      ctx.lineWidth = 2.5;
+      for (let i = 0; i < 6; i++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(18, 0);
+        ctx.stroke();
+      }
+      ctx.fillStyle = isBroken ? "#ef4444" : "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = isBroken ? "#fca5a5" : "#e2e8f0";
+      ctx.font = "600 12px sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(label, x - 30, y + 4);
+
+      if (isBroken) {
+        ctx.fillStyle = "#dc2626";
+        roundRect(x - 32, y - 10, 64, 20, 5);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 10.5px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("BLOCKED", x, y + 3.5);
+      }
+    }
+
+    function drawFlowMeter(x, y, sub, val, posSide = "above") {
+      ctx.fillStyle = "#1d4ed8";
+      ctx.strokeStyle = "#93c5fd";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(x, y, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("I", x, y);
+      ctx.textBaseline = "alphabetic";
+
+      let bx = x, by = y - 28;
+      if (posSide === "below") { by = y + 28; }
+      if (posSide === "left")  { bx = x - 54; by = y; }
+      if (posSide === "right") { bx = x + 54; by = y; }
+
+      drawSubBadge(
+        bx,
+        by,
+        "I",
+        sub,
+        ` = ${val} A`,
+        "rgba(15, 23, 42, 0.94)",
+        "#3b82f6",
+        "#bfdbfe"
+      );
+    }
+
+    function drawParallelSlide1(dimmed, highlight) {
+      ctx.save();
+      if (dimmed) ctx.globalAlpha = 0.2;
+      drawPipe(PARALLEL_B1_PTS, highlight, true);
+      for (const p of particles) {
+        if (p.seg === "b1") {
+          const pos = pointOnPoly(PARALLEL_B1_PTS, p.dist);
+          drawWaterDrop(pos, energyFromHeight(pos.y), p.tracked, branch1Broken);
+        }
+      }
+      drawWheel(400, 215, "Wheel 1", wheel1Angle, branch1Broken);
+      const b1I = branch1Broken ? 0 : PARALLEL_I1;
+      drawFlowMeter(400, 325, "1", b1I, "left");
+      if (!branch1Broken) {
+        drawHeightDropArrow(452, Y_TOP, Y_GND, "1", V_CELL, "#f59e0b", "right");
+      }
+      ctx.restore();
+    }
+
+    function drawParallelSlide2(dimmed, highlight) {
+      ctx.save();
+      if (dimmed) ctx.globalAlpha = 0.2;
+      drawPipe(PARALLEL_B2_PTS, highlight, true);
+      for (const p of particles) {
+        if (p.seg === "b2") {
+          const pos = pointOnPoly(PARALLEL_B2_PTS, p.dist);
+          drawWaterDrop(pos, energyFromHeight(pos.y), p.tracked, false);
+        }
+      }
+      drawWheel(620, 215, "Wheel 2", wheel2Angle, false);
+      drawFlowMeter(620, 325, "2", PARALLEL_I2, "left");
+      drawHeightDropArrow(672, Y_TOP, Y_GND, "2", V_CELL, "#f59e0b", "right");
+      ctx.restore();
+    }
+
+    function drawParallelMain(highlight) {
+      drawPipe(PARALLEL_MAIN_PTS, highlight, false);
+      for (const p of particles) {
+        if (p.seg === "main") {
+          const pos = pointOnPoly(PARALLEL_MAIN_PTS, p.dist);
+          drawWaterDrop(pos, energyFromHeight(pos.y), p.tracked, false);
+        }
+      }
+      drawPump(175, 235);
+      drawHeightDropArrow(125, Y_TOP, Y_GND, "cell", V_CELL, "#facc15", "left");
+      const mainI = branch1Broken ? PARALLEL_I2 : PARALLEL_I_MAIN;
+      drawFlowMeter(285, Y_TOP, "main", mainI, "above");
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+      drawHeightGrid();
+
+      if (mode === "series") {
+        drawPipe(SERIES_PTS, false, false);
+        for (const p of particles) {
+          const pos = pointOnPoly(SERIES_PTS, p.dist);
+          drawWaterDrop(pos, energyFromHeight(pos.y), p.tracked, branch1Broken);
+        }
+
+        drawPump(175, 235);
+        drawHeightDropArrow(125, Y_TOP, Y_GND, "cell", V_CELL, "#facc15", "left");
+
+        drawWheel(400, 185, "Wheel 1", wheel1Angle, branch1Broken);
+        drawWheel(620, 335, "Wheel 2", wheel2Angle, false);
+
+        if (!branch1Broken) {
+          drawHeightDropArrow(452, Y_TOP, Y_MID, "1", SERIES_V1, "#f59e0b", "right");
+          drawHeightDropArrow(672, Y_MID, Y_GND, "2", SERIES_V2, "#fb923c", "right");
+        }
+
+        const activeI = branch1Broken ? 0 : SERIES_I;
+        drawFlowMeter(285, Y_TOP, "1", activeI, "above");
+        drawFlowMeter(510, Y_MID, "2", activeI, "above");
+        drawFlowMeter(400, Y_GND, "3", activeI, "below");
+      } else {
+        if (tracePath === "b1") {
+          drawParallelSlide2(true, false);
+          drawParallelMain(true);
+          drawParallelSlide1(false, true);
+        } else if (tracePath === "b2") {
+          drawParallelSlide1(true, false);
+          drawParallelMain(true);
+          drawParallelSlide2(false, true);
+        } else {
+          drawParallelMain(false);
+          drawParallelSlide1(false, false);
+          drawParallelSlide2(false, false);
+        }
+
+        // Top & bottom fork junctions
+        for (const jy of [Y_TOP, Y_GND]) {
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(400, jy, 8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Re-draw tracked particle on top so its label is never covered
+      if (followDrop) {
+        for (const p of particles) {
+          if (!p.tracked) continue;
+          let pts = SERIES_PTS;
+          if (mode === "parallel") {
+            pts = p.seg === "main" ? PARALLEL_MAIN_PTS : p.seg === "b1" ? PARALLEL_B1_PTS : PARALLEL_B2_PTS;
+          }
+          const pos = pointOnPoly(pts, p.dist);
+          const stopped = branch1Broken && (mode === "series" || p.seg === "b1");
+          drawWaterDrop(pos, energyFromHeight(pos.y), true, stopped);
+        }
+      }
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (!paused) stepSimulation(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    function checkQuiz(qNum, isCorrect, btn, message) {
+      const parent = btn.parentElement;
+      for (const b of parent.querySelectorAll(".quiz-btn")) {
+        b.classList.remove("correct", "wrong");
+      }
+      btn.classList.add(isCorrect ? "correct" : "wrong");
+
+      const fb = document.getElementById(`qfb-${qNum}`);
+      fb.textContent = message;
+      fb.className = "quiz-fb " + (isCorrect ? "ok" : "no");
+    }
+
+    updateUI();
+    initParticles();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
