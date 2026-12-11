@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Series & Parallel Circuits — Water Flow Model (S2 Science)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --blue: #2563eb;
+      --cyan: #0284c7;
+      --amber: #d97706;
+      --green: #16a34a;
+      --red: #dc2626;
+      --canvas-bg: #0f172a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 22px 16px 44px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .badge-s2 {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    header h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    /* Analogy Bridge Cards */
+    .analogy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .analogy-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .analogy-card.pump { border-top-color: var(--amber); }
+    .analogy-card.flow { border-top-color: var(--blue); }
+    .analogy-card.pressure { border-top-color: #eab308; }
+    .analogy-card.wheel { border-top-color: var(--cyan); }
+
+    .analogy-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .analogy-arrow {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    .analogy-card p {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    /* Mode Switcher */
+    .tabs-wrap {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 20px;
+      border-radius: 7px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .workspace.compare-layout {
+      grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .sim-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .view-pills {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .view-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .trace-group {
+      display: none;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .trace-group.visible { display: flex; }
+
+    .divider-v {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    .small-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+
+    .small-btn:hover { background: #f1f5f9; color: var(--text); }
+    .small-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+    .small-btn.trace-active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .small-btn.danger-active { background: var(--red); color: #fff; border-color: var(--red); }
+
+    .canvas-wrap {
+      background: var(--canvas-bg);
+      padding: 8px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .canvas-wrap.side-by-side {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    @media (max-width: 760px) {
+      .canvas-wrap.side-by-side {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-box {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #111827;
+      border: 1px solid #1e293b;
+    }
+
+    .canvas-box.hidden {
+      display: none;
+    }
+
+    .canvas-tag {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 780 / 455;
+    }
+
+    .status-banner {
+      display: none;
+      padding: 8px 14px;
+      background: #fef2f2;
+      border-top: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .status-banner.visible { display: block; }
+
+    .trace-caption {
+      display: none;
+      padding: 8px 14px;
+      background: #eff6ff;
+      border-top: 1px solid #dbeafe;
+      color: #1e40af;
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+
+    .trace-caption.visible { display: block; }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 9px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.81rem;
+      color: var(--muted);
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Rules Panel */
+    .rules-panel {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .workspace.compare-layout .rules-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      align-items: start;
+    }
+
+    .workspace.compare-layout .rules-panel h3 {
+      grid-column: 1 / -1;
+    }
+
+    .rules-panel h3 {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .rule-box {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .rule-current { border-left-color: var(--blue); }
+    .rule-voltage { border-left-color: var(--amber); }
+
+    .rule-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+    }
+
+    .rule-current .rule-title { color: var(--blue); }
+    .rule-voltage .rule-title { color: var(--amber); }
+
+    .math-block {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+    }
+
+    .math-formula {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .math-formula sub, .summary-section sub {
+      font-size: 0.72em;
+      font-weight: 600;
+    }
+
+    .math-values {
+      font-family: "Consolas", "SFMono-Regular", monospace;
+      font-size: 0.88rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .math-water {
+      font-size: 0.78rem;
+      color: var(--cyan);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .rule-desc {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .faq-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .faq-box summary {
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .faq-box ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+    }
+
+    .faq-box li { margin-bottom: 5px; }
+
+    /* Summary Table & Quick Check */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .section-card h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th { background: #f8fafc; font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Quiz */
+    .quiz-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quiz-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .quiz-q {
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .quiz-opts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quiz-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quiz-btn:hover { background: #e2e8f0; }
+    .quiz-btn.correct { background: #dcfce7; border-color: #22c55e; color: #166534; }
+    .quiz-btn.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+
+    .quiz-fb {
+      margin-top: 5px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    .quiz-fb.ok { color: var(--green); }
+    .quiz-fb.no { color: var(--red); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge-s2">HK S2 Integrated Science • Making Use of Electricity</span>
+      <h1>Series &amp; Parallel Circuits: Water Flow Model</h1>
+      <p>Imagine electricity as water flowing through pipes to make Current (I) and Voltage (V) easy to see!</p>
+    </header>
+
+    <!-- Water Analogy Key -->
+    <section class="analogy-grid">
+      <div class="analogy-card pump">
+        <div class="analogy-title">
+          <span>🚰 Water Pump</span>
+          <span class="analogy-arrow">↔</span>
+          <span>🔋 Cell (Battery)</span>
+        </div>
+        <p>The pump pushes water and gives each drop <strong>6 units (6 V)</strong> of energy.</p>
+      </div>
+
+      <div class="analogy-card flow">
+        <div class="analogy-title">
+          <span>🌊 Flow Rate (L/s)</span>
+          <span class="analogy-arrow">↔</span>
+          <span>⚡ Current (I, in A)</span>
+        </div>
+        <p>How much water passes a point each second. Measured by a <strong>Flow Meter (Ammeter)</strong> inside the pipe.</p>
+      </div>
+
+      <div class="analogy-card pressure">
+        <div class="analogy-title">
+          <span>💪 Energy / Push</span>
+          <span class="analogy-arrow">↔</span>
+          <span>⚡ Voltage (V, in V)</span>
+        </div>
+        <p>How much energy each drop carries. Measured by a <strong>Pressure Gauge (Voltmeter)</strong> across a part.</p>
+      </div>
+
+      <div class="analogy-card wheel">
+        <div class="analogy-title">
+          <span>⚙️ Water Wheel</span>
+          <span class="analogy-arrow">↔</span>
+          <span>💡 Light Bulb</span>
+        </div>
+        <p>Uses energy from the passing water to spin (just like a bulb uses energy to glow).</p>
+      </div>
+    </section>
+
+    <div class="tabs-wrap">
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-series" onclick="setMode('series')">1. Series (One Loop)</button>
+        <button class="tab-btn" id="tab-parallel" onclick="setMode('parallel')">2. Parallel (Two Branches)</button>
+      </div>
+    </div>
+
+    <div class="workspace" id="workspace">
+      <div class="card">
+        <div class="sim-toolbar">
+          <div class="view-pills">
+            <button class="view-btn active" id="view-water" onclick="setView('water')">💧 Water Model</button>
+            <button class="view-btn" id="view-circuit" onclick="setView('circuit')">⚡ Circuit Diagram</button>
+            <button class="view-btn" id="view-both" onclick="setView('both')">🔗 Compare Both</button>
+          </div>
+
+          <div class="btn-group">
+            <div class="trace-group" id="trace-group">
+              <button class="small-btn trace-active" id="trace-all" onclick="setTrace('all')">All Paths</button>
+              <button class="small-btn" id="trace-b1" onclick="setTrace('b1')">Path 1</button>
+              <button class="small-btn" id="trace-b2" onclick="setTrace('b2')">Path 2</button>
+              <div class="divider-v"></div>
+            </div>
+            <button class="small-btn" id="btn-break" onclick="toggleBreak()">🔧 Block Wheel 1</button>
+            <button class="small-btn" id="btn-pause" onclick="togglePause()">Pause</button>
+            <button class="small-btn" id="btn-slow" onclick="toggleSlow()">Slow Mo</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap" id="canvas-wrap">
+          <div class="canvas-box" id="box-water">
+            <span class="canvas-tag">💧 Water Pipe Model</span>
+            <canvas id="waterCanvas"></canvas>
+          </div>
+          <div class="canvas-box hidden" id="box-circuit">
+            <span class="canvas-tag">⚡ Electric Circuit</span>
+            <canvas id="circuitCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="status-banner" id="status-banner"></div>
+        <div class="trace-caption" id="trace-caption"></div>
+
+        <div class="legend-bar">
+          <div class="legend-items">
+            <div class="legend-item">
+              <span class="dot" style="background: #facc15;"></span>
+              <span>Full energy (6 V)</span>
+            </div>
+            <div class="legend-item">
+              <span class="dot" style="background: #fb923c;"></span>
+              <span>Half-used (2 V)</span>
+            </div>
+            <div class="legend-item">
+              <span class="dot" style="background: #38bdf8;"></span>
+              <span>No energy left (0 V)</span>
+            </div>
+          </div>
+          <div>Direction: <strong>+</strong> (High push) → <strong>−</strong> (Low push)</div>
+        </div>
+      </div>
+
+      <div class="card rules-panel">
+        <h3 id="panel-heading">Series Circuit Rules</h3>
+
+        <div class="rule-box rule-current">
+          <div class="rule-title">Current (Water Flow Rate) Rule</div>
+          <div class="math-block">
+            <div class="math-formula" id="rule-c-formula">I<sub>1</sub> = I<sub>2</sub> = I<sub>3</sub></div>
+            <div class="math-values" id="rule-c-values">2 A = 2 A = 2 A</div>
+            <div class="math-water" id="rule-c-water">💧 Flow: 2 L/s = 2 L/s = 2 L/s</div>
+          </div>
+          <p class="rule-desc" id="rule-c-desc"></p>
+        </div>
+
+        <div class="rule-box rule-voltage">
+          <div class="rule-title">Voltage (Energy per Drop) Rule</div>
+          <div class="math-block">
+            <div class="math-formula" id="rule-v-formula">V<sub>cell</sub> = V<sub>1</sub> + V<sub>2</sub></div>
+            <div class="math-values" id="rule-v-values">6 V = 4 V + 2 V</div>
+            <div class="math-water" id="rule-v-water">💪 Energy used: 6 units = 4 units + 2 units</div>
+          </div>
+          <p class="rule-desc" id="rule-v-desc"></p>
+        </div>
+
+        <details class="faq-box" id="series-faq" open>
+          <summary>S2 Exam Tips: Series Circuit</summary>
+          <ul>
+            <li><strong>Why is Wheel 1 faster / Bulb 1 brighter?</strong> Both get the same current (2 A), but Appliance 1 uses more energy per drop (4 V &gt; 2 V).</li>
+            <li><strong>Why is the Ammeter inside the pipe?</strong> All the water/charge must flow <em>through</em> it to count the flow rate!</li>
+          </ul>
+        </details>
+
+        <details class="faq-box" id="parallel-faq" style="display:none;" open>
+          <summary>Why do BOTH branches get the full 6 V?</summary>
+          <ul>
+            <li><strong>Water splits, NOT the energy inside each drop:</strong> At the fork, 2 drops go top and 1 drop goes bottom, but <em>every</em> drop still carries all 6 units of energy.</li>
+            <li><strong>One wheel per trip:</strong> Each drop only spins ONE water wheel before returning to the pump, so it gives all 6 V to that wheel!</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+
+    <div class="bottom-grid">
+      <section class="section-card summary-section">
+        <h2>Summary Table</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Series (1 Loop)</th>
+              <th>Parallel (Branches)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Current (Flow)</strong></td>
+              <td><strong>Same everywhere:</strong><br>I<sub>1</sub> = I<sub>2</sub> = I<sub>3</sub></td>
+              <td><strong>Splits &amp; rejoins:</strong><br>I<sub>main</sub> = I<sub>1</sub> + I<sub>2</sub></td>
+            </tr>
+            <tr>
+              <td><strong>Voltage (Energy)</strong></td>
+              <td><strong>Shared by bulbs:</strong><br>V<sub>cell</sub> = V<sub>1</sub> + V<sub>2</sub></td>
+              <td><strong>Same across each branch:</strong><br>V<sub>cell</sub> = V<sub>1</sub> = V<sub>2</sub></td>
+            </tr>
+            <tr>
+              <td><strong>If 1 bulb breaks</strong></td>
+              <td>All bulbs go out (pipe blocked!)</td>
+              <td>Other branch keeps working!</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section-card">
+        <h2>Quick Check for S2</h2>
+
+        <div class="quiz-item">
+          <div class="quiz-q">1. In a series pipe, 2 L/s passes Wheel 1. How much passes Wheel 2?</div>
+          <div class="quiz-opts">
+            <button class="quiz-btn" onclick="checkQuiz(1, false, this, 'Not quite! Water cannot be used up in the pipe.')">1 L/s</button>
+            <button class="quiz-btn" onclick="checkQuiz(1, true, this, 'Correct! In series, there is only one path so current is the same everywhere (2 A).')">2 L/s</button>
+            <button class="quiz-btn" onclick="checkQuiz(1, false, this, 'No, current does not double in a single pipe.')">4 L/s</button>
+          </div>
+          <div class="quiz-fb" id="qfb-1"></div>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q">2. A 6 V pump feeds a parallel circuit. Branch 1 gets 2 A and Branch 2 gets 1 A. What is the main current?</div>
+          <div class="quiz-opts">
+            <button class="quiz-btn" onclick="checkQuiz(2, false, this, 'Try adding the two branch flows together!')">1 A</button>
+            <button class="quiz-btn" onclick="checkQuiz(2, false, this, 'That is only Branch 1. Add Branch 2 as well!')">2 A</button>
+            <button class="quiz-btn" onclick="checkQuiz(2, true, this, 'Spot on! I_main = I_1 + I_2 = 2 A + 1 A = 3 A.')">3 A</button>
+          </div>
+          <div class="quiz-fb" id="qfb-2"></div>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q">3. Why are lights at home connected in parallel?</div>
+          <div class="quiz-opts">
+            <button class="quiz-btn" onclick="checkQuiz(3, true, this, 'Yes! Each light gets full voltage and works independently if one breaks.')">Each can turn on/off alone</button>
+            <button class="quiz-btn" onclick="checkQuiz(3, false, this, 'Actually, series circuits use fewer wires, but if one bulb breaks, all go out!')">To save wires</button>
+          </div>
+          <div class="quiz-fb" id="qfb-3"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const waterCanvas = document.getElementById("waterCanvas");
+    const circuitCanvas = document.getElementById("circuitCanvas");
+    const wCtx = waterCanvas.getContext("2d");
+    const cCtx = circuitCanvas.getContext("2d");
+
+    const LOGICAL_W = 780;
+    const LOGICAL_H = 455;
+
+    // Simple HK S2 textbook numbers
+    const V_CELL = 6;
+    const SERIES_I = 2, SERIES_V1 = 4, SERIES_V2 = 2;
+    const PARALLEL_I_MAIN = 3, PARALLEL_I1 = 2, PARALLEL_I2 = 1;
+
+    let mode = "series";
+    let viewMode = "water"; // 'water' | 'circuit' | 'both'
+    let tracePath = "all";
+    let paused = false;
+    let slowMo = false;
+    let branch1Broken = false;
+
+    let charges = [];
+    let routeAccumulator = 0;
+    let pumpAngle = 0;
+    let wheel1Angle = 0;
+    let wheel2Angle = 0;
+    let lastTime = performance.now();
+
+    function resizeCanvases() {
+      const dpr = window.devicePixelRatio || 1;
+      for (const [cvs, ctx] of [[waterCanvas, wCtx], [circuitCanvas, cCtx]]) {
+        cvs.width = LOGICAL_W * dpr;
+        cvs.height = LOGICAL_H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+    }
+    window.addEventListener("resize", resizeCanvases);
+    resizeCanvases();
+
+    const SERIES_PTS = [
+      { x: 390, y: 95 },
+      { x: 640, y: 95 },
+      { x: 640, y: 345 },
+      { x: 140, y: 345 },
+      { x: 140, y: 95 },
+      { x: 390, y: 95 }
+    ];
+
+    const PARALLEL_MAIN_PTS = [
+      { x: 140, y: 235 },
+      { x: 140, y: 85 },
+      { x: 640, y: 85 },
+      { x: 640, y: 235 }
+    ];
+    const PARALLEL_B1_PTS = [
+      { x: 640, y: 235 },
+      { x: 140, y: 235 }
+    ];
+    const PARALLEL_B2_PTS = [
+      { x: 640, y: 235 },
+      { x: 640, y: 368 },
+      { x: 140, y: 368 },
+      { x: 140, y: 235 }
+    ];
+
+    function polyLength(pts) {
+      let len = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        len += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+      }
+      return len;
+    }
+
+    function pointOnPoly(pts, dist) {
+      let d = dist;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const dx = pts[i + 1].x - pts[i].x;
+        const dy = pts[i + 1].y - pts[i].y;
+        const segLen = Math.hypot(dx, dy);
+        if (d <= segLen || i === pts.length - 2) {
+          const t = Math.max(0, Math.min(1, d / segLen));
+          return {
+            x: pts[i].x + dx * t,
+            y: pts[i].y + dy * t,
+            angle: Math.atan2(dy, dx)
+          };
+        }
+        d -= segLen;
+      }
+      return { x: pts[0].x, y: pts[0].y, angle: 0 };
+    }
+
+    const L_SERIES = polyLength(SERIES_PTS);
+    const L_P_MAIN = polyLength(PARALLEL_MAIN_PTS);
+    const L_P_B1 = polyLength(PARALLEL_B1_PTS);
+    const L_P_B2 = polyLength(PARALLEL_B2_PTS);
+
+    function initCharges() {
+      charges = [];
+      routeAccumulator = 0;
+      const spacing = 44;
+
+      if (mode === "series") {
+        const count = Math.round(L_SERIES / spacing);
+        for (let i = 0; i < count; i++) {
+          charges.push({ seg: "series", dist: (i * L_SERIES) / count });
+        }
+      } else {
+        const nMain = Math.round(L_P_MAIN / spacing);
+        const nB1 = Math.round(L_P_B1 / spacing);
+        const nB2 = Math.round(L_P_B2 / spacing);
+
+        for (let i = 0; i < nMain; i++) {
+          charges.push({ seg: "main", dist: (i * L_P_MAIN) / nMain });
+        }
+        for (let i = 0; i < nB1; i++) {
+          charges.push({ seg: "b1", dist: (i * L_P_B1) / nB1 });
+        }
+        for (let i = 0; i < nB2; i++) {
+          charges.push({ seg: "b2", dist: (i * L_P_B2) / nB2 });
+        }
+      }
+    }
+
+    function updateUI() {
+      const heading = document.getElementById("panel-heading");
+      const cFormula = document.getElementById("rule-c-formula");
+      const cValues = document.getElementById("rule-c-values");
+      const cWater = document.getElementById("rule-c-water");
+      const cDesc = document.getElementById("rule-c-desc");
+      const vFormula = document.getElementById("rule-v-formula");
+      const vValues = document.getElementById("rule-v-values");
+      const vWater = document.getElementById("rule-v-water");
+      const vDesc = document.getElementById("rule-v-desc");
+      const banner = document.getElementById("status-banner");
+      const breakBtn = document.getElementById("btn-break");
+
+      breakBtn.classList.toggle("danger-active", branch1Broken);
+      if (viewMode === "circuit") {
+        breakBtn.textContent = branch1Broken ? "🔧 Fix Bulb 1" : "🔧 Break Bulb 1";
+      } else {
+        breakBtn.textContent = branch1Broken ? "🔧 Unblock Wheel 1" : "🔧 Block Wheel 1";
+      }
+
+      if (mode === "series") {
+        heading.textContent = "Series Circuit Rules";
+        cFormula.innerHTML = "I<sub>1</sub> = I<sub>2</sub> = I<sub>3</sub>";
+        vFormula.innerHTML = "V<sub>cell</sub> = V<sub>1</sub> + V<sub>2</sub>";
+
+        if (branch1Broken) {
+          cValues.textContent = "0 A = 0 A = 0 A";
+          cWater.textContent = "💧 Flow stopped! 0 L/s everywhere";
+          cDesc.textContent = "Path 1 is blocked! Because there is only ONE loop, all water and charges stop moving everywhere.";
+          vValues.textContent = "6 V (Pump) — No flow!";
+          vWater.textContent = "💪 Wheels cannot spin when water stops";
+          vDesc.textContent = "Appliance 2 also stops working, even though Appliance 2 itself is not broken.";
+          banner.classList.add("visible");
+          banner.textContent = "⚠️ Pipe / Circuit is broken at Appliance 1! Everything in a series loop stops.";
+        } else {
+          cValues.textContent = `${SERIES_I} A = ${SERIES_I} A = ${SERIES_I} A`;
+          cWater.textContent = `💧 Flow: ${SERIES_I} L/s = ${SERIES_I} L/s = ${SERIES_I} L/s`;
+          cDesc.textContent = "There is only ONE pipe. Every water drop passes through both wheels, so the flow rate (current) is identical everywhere.";
+          vValues.textContent = `${V_CELL} V = ${SERIES_V1} V + ${SERIES_V2} V`;
+          vWater.textContent = `💪 Energy used: ${V_CELL} units = ${SERIES_V1} units + ${SERIES_V2} units`;
+          vDesc.textContent = "Each drop gets 6 units (6 V) from the pump and shares it: 4 units spin Wheel 1, and 2 units spin Wheel 2 before returning empty (0 V).";
+          banner.classList.remove("visible");
+        }
+      } else {
+        heading.textContent = "Parallel Circuit Rules";
+        cFormula.innerHTML = "I<sub>main</sub> = I<sub>1</sub> + I<sub>2</sub>";
+        vFormula.innerHTML = "V<sub>cell</sub> = V<sub>1</sub> = V<sub>2</sub>";
+
+        if (branch1Broken) {
+          cValues.textContent = `${PARALLEL_I2} A = 0 A + ${PARALLEL_I2} A`;
+          cWater.textContent = `💧 Flow: ${PARALLEL_I2} L/s = 0 L/s + ${PARALLEL_I2} L/s`;
+          cDesc.textContent = "Branch 1 is blocked (0 A), but water still flows freely down Branch 2 (1 A) and back to the pump!";
+          vValues.textContent = `${V_CELL} V = ${V_CELL} V (Branch 2 still works!)`;
+          vWater.textContent = `💪 Branch 2 drops still carry full ${V_CELL} units`;
+          vDesc.textContent = "Wheel 2 / Bulb 2 keeps spinning at normal speed because it has its own separate loop to the pump.";
+          banner.classList.add("visible");
+          banner.textContent = "✅ Branch 1 is blocked, but Branch 2 STILL works normally! That is why home lights use parallel circuits.";
+        } else {
+          cValues.textContent = `${PARALLEL_I_MAIN} A = ${PARALLEL_I1} A + ${PARALLEL_I2} A`;
+          cWater.textContent = `💧 Flow: ${PARALLEL_I_MAIN} L/s = ${PARALLEL_I1} L/s + ${PARALLEL_I2} L/s`;
+          cDesc.textContent = "At the fork, the main stream (3 L/s) splits into Branch 1 (2 L/s) and Branch 2 (1 L/s), then joins back to 3 L/s.";
+          vValues.textContent = `${V_CELL} V = ${V_CELL} V = ${V_CELL} V`;
+          vWater.textContent = `💪 Energy used: ${V_CELL} units = ${V_CELL} units = ${V_CELL} units`;
+          vDesc.textContent = "Each drop gets 6 units (6 V) from the pump and travels through ONLY ONE branch, giving all 6 units to that wheel.";
+          banner.classList.remove("visible");
+        }
+      }
+
+      updateTraceCaption();
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      branch1Broken = false;
+      document.getElementById("tab-series").classList.toggle("active", mode === "series");
+      document.getElementById("tab-parallel").classList.toggle("active", mode === "parallel");
+      document.getElementById("trace-group").classList.toggle("visible", mode === "parallel");
+
+      document.getElementById("series-faq").style.display = mode === "series" ? "block" : "none";
+      document.getElementById("parallel-faq").style.display = mode === "parallel" ? "block" : "none";
+
+      if (mode === "series") setTrace("all");
+
+      updateUI();
+      initCharges();
+    }
+
+    function setView(newView) {
+      viewMode = newView;
+      document.getElementById("view-water").classList.toggle("active", viewMode === "water");
+      document.getElementById("view-circuit").classList.toggle("active", viewMode === "circuit");
+      document.getElementById("view-both").classList.toggle("active", viewMode === "both");
+
+      const workspace = document.getElementById("workspace");
+      const wrap = document.getElementById("canvas-wrap");
+      const boxWater = document.getElementById("box-water");
+      const boxCircuit = document.getElementById("box-circuit");
+
+      workspace.classList.toggle("compare-layout", viewMode === "both");
+      wrap.classList.toggle("side-by-side", viewMode === "both");
+
+      boxWater.classList.toggle("hidden", viewMode === "circuit");
+      boxCircuit.classList.toggle("hidden", viewMode === "water");
+
+      updateUI();
+    }
+
+    function setTrace(path) {
+      tracePath = path;
+      document.getElementById("trace-all").classList.toggle("trace-active", path === "all");
+      document.getElementById("trace-b1").classList.toggle("trace-active", path === "b1");
+      document.getElementById("trace-b2").classList.toggle("trace-active", path === "b2");
+      updateTraceCaption();
+    }
+
+    function updateTraceCaption() {
+      const cap = document.getElementById("trace-caption");
+      if (mode !== "parallel" || tracePath === "all") {
+        cap.classList.remove("visible");
+        return;
+      }
+      cap.classList.add("visible");
+      if (tracePath === "b1") {
+        cap.innerHTML = "<strong>Path 1:</strong> Drop picks up <strong>6 V</strong> at Pump → goes ONLY through Wheel 1 (drops all <strong>6 V</strong>) → returns empty (0 V).";
+      } else {
+        cap.innerHTML = "<strong>Path 2:</strong> Drop picks up <strong>6 V</strong> at Pump → goes ONLY through Wheel 2 (drops all <strong>6 V</strong>) → returns empty (0 V).";
+      }
+    }
+
+    function toggleBreak() {
+      branch1Broken = !branch1Broken;
+      updateUI();
+    }
+
+    function togglePause() {
+      paused = !paused;
+      const btn = document.getElementById("btn-pause");
+      btn.textContent = paused ? "Play" : "Pause";
+      btn.classList.toggle("active", paused);
+    }
+
+    function toggleSlow() {
+      slowMo = !slowMo;
+      document.getElementById("btn-slow").classList.toggle("active", slowMo);
+    }
+
+    function getChargeEnergy(c) {
+      if (mode === "series") {
+        const d = c.dist;
+        const b1Center = 625;
+        const b2Center = 875;
+        const halfBulb = 26;
+        const halfCell = 24;
+
+        if (d <= halfCell) return V_CELL * (0.5 + 0.5 * (d / halfCell));
+        if (d >= L_SERIES - halfCell) return V_CELL * (0.5 * (d - (L_SERIES - halfCell)) / halfCell);
+        if (d < b1Center - halfBulb) return V_CELL;
+        if (d <= b1Center + halfBulb) return V_CELL - SERIES_V1 * ((d - (b1Center - halfBulb)) / (2 * halfBulb));
+        if (d < b2Center - halfBulb) return V_CELL - SERIES_V1;
+        if (d <= b2Center + halfBulb) return (V_CELL - SERIES_V1) - SERIES_V2 * ((d - (b2Center - halfBulb)) / (2 * halfBulb));
+        return 0;
+      } else {
+        if (c.seg === "main") {
+          const cellCenter = 400;
+          const halfCell = 24;
+          if (c.dist < cellCenter - halfCell) return 0;
+          if (c.dist <= cellCenter + halfCell) return V_CELL * ((c.dist - (cellCenter - halfCell)) / (2 * halfCell));
+          return V_CELL;
+        } else if (c.seg === "b1") {
+          const b1Center = 250;
+          const halfBulb = 26;
+          if (c.dist < b1Center - halfBulb) return V_CELL;
+          if (c.dist <= b1Center + halfBulb) return V_CELL * (1 - (c.dist - (b1Center - halfBulb)) / (2 * halfBulb));
+          return 0;
+        } else {
+          const b2Center = 383;
+          const halfBulb = 26;
+          if (c.dist < b2Center - halfBulb) return V_CELL;
+          if (c.dist <= b2Center + halfBulb) return V_CELL * (1 - (c.dist - (b2Center - halfBulb)) / (2 * halfBulb));
+          return 0;
+        }
+      }
+    }
+
+    function stepSimulation(dt) {
+      const speedPerAmp = slowMo ? 15 : 42;
+      const spinFactor = slowMo ? 0.35 : 1;
+
+      if (mode === "series") {
+        if (branch1Broken) return;
+        const v = SERIES_I * speedPerAmp;
+        for (const c of charges) c.dist = (c.dist + v * dt) % L_SERIES;
+
+        pumpAngle += 2.2 * dt * spinFactor;
+        wheel1Angle += 4.2 * dt * spinFactor; // 4V * 2A = 8W
+        wheel2Angle += 2.1 * dt * spinFactor; // 2V * 2A = 4W
+      } else {
+        const activeMainI = branch1Broken ? PARALLEL_I2 : PARALLEL_I_MAIN;
+        const vMain = activeMainI * speedPerAmp;
+        const v1 = branch1Broken ? 0 : PARALLEL_I1 * speedPerAmp;
+        const v2 = PARALLEL_I2 * speedPerAmp;
+
+        pumpAngle += activeMainI * 0.9 * dt * spinFactor;
+        if (!branch1Broken) wheel1Angle += 5.5 * dt * spinFactor; // 6V * 2A = 12W
+        wheel2Angle += 3.0 * dt * spinFactor; // 6V * 1A = 6W
+
+        for (const c of charges) {
+          if (c.seg === "main") {
+            c.dist += vMain * dt;
+            if (c.dist >= L_P_MAIN) {
+              const overshoot = c.dist - L_P_MAIN;
+              if (branch1Broken) {
+                c.seg = "b2";
+                c.dist = overshoot * (v2 / vMain);
+              } else {
+                routeAccumulator += PARALLEL_I1 / PARALLEL_I_MAIN;
+                if (routeAccumulator >= 1) {
+                  routeAccumulator -= 1;
+                  c.seg = "b1";
+                  c.dist = overshoot * (v1 / vMain);
+                } else {
+                  c.seg = "b2";
+                  c.dist = overshoot * (v2 / vMain);
+                }
+              }
+            }
+          } else if (c.seg === "b1") {
+            if (!branch1Broken) {
+              c.dist += v1 * dt;
+              if (c.dist >= L_P_B1) {
+                c.seg = "main";
+                c.dist = (c.dist - L_P_B1) * (vMain / v1);
+              }
+            }
+          } else if (c.seg === "b2") {
+            c.dist += v2 * dt;
+            if (c.dist >= L_P_B2) {
+              c.seg = "main";
+              c.dist = (c.dist - L_P_B2) * (vMain / v2);
+            }
+          }
+        }
+      }
+    }
+
+    // --- Shared Canvas Helpers ---
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawSubBadge(ctx, x, y, base, sub, suffix, bgColor, borderColor, textColor) {
+      const mainFont = "bold 12px Consolas, monospace";
+      const subFont = "bold 9.5px Consolas, monospace";
+
+      ctx.font = mainFont;
+      const wBase = ctx.measureText(base).width;
+      const wSuf = ctx.measureText(suffix).width;
+      ctx.font = subFont;
+      const wSub = ctx.measureText(sub).width;
+
+      const textW = wBase + wSub + wSuf;
+      const boxW = textW + 14;
+      const boxH = 22;
+
+      ctx.fillStyle = bgColor;
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 1.3;
+      roundRect(ctx, x - boxW / 2, y - boxH / 2, boxW, boxH, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      const startX = x - textW / 2;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = textColor;
+
+      ctx.font = mainFont;
+      ctx.fillText(base, startX, y + 4);
+
+      ctx.font = subFont;
+      ctx.fillText(sub, startX + wBase, y + 7);
+
+      ctx.font = mainFont;
+      ctx.fillText(suffix, startX + wBase + wSub, y + 4);
+    }
+
+    function drawPathConduit(ctx, pts, styleType, highlight = false, isThin = false) {
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      if (highlight) {
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+        ctx.lineWidth = styleType === "water" ? 28 : 16;
+        ctx.stroke();
+      }
+
+      if (styleType === "water") {
+        // Glass pipe outer walls
+        ctx.strokeStyle = highlight ? "#38bdf8" : "#64748b";
+        ctx.lineWidth = isThin ? 18 : 22;
+        ctx.stroke();
+
+        // Dark water interior
+        ctx.strokeStyle = "#172554";
+        ctx.lineWidth = isThin ? 12 : 16;
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 9;
+        ctx.stroke();
+
+        ctx.strokeStyle = highlight ? "#38bdf8" : "#475569";
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+      }
+    }
+
+    function drawParticle(ctx, x, y, angle, energy, styleType, stopped = false) {
+      const ratio = Math.max(0, Math.min(1, energy / V_CELL));
+      const fill = ratio > 0.7 ? "#facc15" : ratio > 0.15 ? "#fb923c" : "#38bdf8";
+
+      if (styleType === "water") {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+
+        // Teardrop water body pointing forward
+        ctx.beginPath();
+        ctx.moveTo(10, 0);
+        ctx.quadraticCurveTo(2, -7.5, -4, -6.5);
+        ctx.arc(-4, 0, 6.5, -Math.PI / 2, Math.PI / 2, true);
+        ctx.quadraticCurveTo(2, 7.5, 10, 0);
+        ctx.closePath();
+
+        ctx.fillStyle = stopped ? "#1e3a8a" : "#0284c7";
+        ctx.fill();
+        ctx.strokeStyle = stopped ? "#64748b" : "#7dd3fc";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Energy gauge inside the water droplet
+        ctx.beginPath();
+        ctx.arc(-2.5, 0, 4.4, 0, Math.PI * 2);
+        ctx.fillStyle = "#0f172a";
+        ctx.fill();
+
+        if (ratio > 0.03) {
+          ctx.fillStyle = fill;
+          ctx.beginPath();
+          ctx.moveTo(-2.5, 0);
+          ctx.arc(-2.5, 0, 3.8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(-2.5, 0, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = stopped ? "#64748b" : fill;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(x, y, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        if (ratio > 0.03) {
+          ctx.fillStyle = fill;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.arc(x, y, 5.8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+    }
+
+    function drawPumpOrCell(ctx, x, y, styleType) {
+      if (styleType === "water") {
+        // Pump chamber
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(x, y, 25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Rotating impeller blades
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(pumpAngle);
+        ctx.strokeStyle = "#fde68a";
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 4; i++) {
+          ctx.rotate(Math.PI / 2);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(17, 4);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath();
+        ctx.arc(0, 0, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.font = "bold 13px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#facc15";
+        ctx.fillText("+", x + 34, y - 12);
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText("−", x - 34, y - 12);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText("Water Pump", x, y + 40);
+      } else {
+        ctx.fillStyle = "#111827";
+        ctx.fillRect(x - 24, y - 30, 48, 60);
+
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(x - 9, y - 13);
+        ctx.lineTo(x - 9, y + 13);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x + 9, y - 22);
+        ctx.lineTo(x + 9, y + 22);
+        ctx.stroke();
+
+        ctx.font = "bold 13px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#facc15";
+        ctx.fillText("+", x + 22, y - 10);
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText("−", x - 22, y - 10);
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "600 12px sans-serif";
+        ctx.fillText("Cell", x, y + 38);
+      }
+    }
+
+    function drawWheelOrBulb(ctx, x, y, label, angle, powerLevel, styleType, isBroken = false, labelPos = "above") {
+      if (styleType === "water") {
+        // Water wheel housing
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = isBroken ? "#ef4444" : "#38bdf8";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(x, y, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Spinning paddles
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = isBroken ? "#94a3b8" : "#cbd5e1";
+        ctx.lineWidth = 2.5;
+        for (let i = 0; i < 6; i++) {
+          ctx.rotate(Math.PI / 3);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(19, 0);
+          ctx.stroke();
+        }
+        ctx.fillStyle = isBroken ? "#ef4444" : "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else {
+        // Bulb glow proportional to power
+        if (!isBroken && powerLevel > 0) {
+          const glowR = 26 + powerLevel * 1.4;
+          const grad = ctx.createRadialGradient(x, y, 8, x, y, glowR);
+          grad.addColorStop(0, "rgba(250, 204, 21, 0.55)");
+          grad.addColorStop(1, "rgba(250, 204, 21, 0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(x, y, glowR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = isBroken ? "#ef4444" : "#cbd5e1";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(x, y, 21, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = isBroken ? "#94a3b8" : "#cbd5e1";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x - 11, y - 11);
+        ctx.lineTo(x + 11, y + 11);
+        ctx.moveTo(x + 11, y - 11);
+        ctx.lineTo(x - 11, y + 11);
+        ctx.stroke();
+      }
+
+      const ly = labelPos === "below" ? y + 38 : y - 31;
+      ctx.fillStyle = isBroken ? "#fca5a5" : "#e2e8f0";
+      ctx.font = "600 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(label, x, ly);
+
+      if (isBroken) {
+        // Red valve / break badge
+        ctx.fillStyle = "#dc2626";
+        roundRect(ctx, x - 34, y - 10, 68, 20, 5);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 10.5px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(styleType === "water" ? "BLOCKED" : "BROKEN", x, y + 3.5);
+      }
+    }
+
+    function drawAmmeterOrFlow(ctx, x, y, sub, val, styleType, badgeSide = "below") {
+      ctx.fillStyle = "#1d4ed8";
+      ctx.strokeStyle = "#93c5fd";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(x, y, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(styleType === "water" ? "F" : "A", x, y);
+      ctx.textBaseline = "alphabetic";
+
+      const unitStr = styleType === "water" ? ` = ${val} L/s` : ` = ${val} A`;
+      let bx = x, by = y + 30;
+      if (badgeSide === "right") { bx = x + 58; by = y; }
+      if (badgeSide === "left") { bx = x - 58; by = y; }
+
+      drawSubBadge(
+        ctx,
+        bx,
+        by,
+        "I",
+        sub,
+        unitStr,
+        "rgba(15, 23, 42, 0.94)",
+        "#3b82f6",
+        "#bfdbfe"
+      );
+    }
+
+    function drawVoltmeterOrPressure(ctx, x, y, tapX1, tapY1, tapX2, tapY2, sub, val, styleType, above = true) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.7)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(tapX1, tapY1);
+      ctx.lineTo(tapX1, y);
+      ctx.lineTo(x - 14, y);
+      ctx.moveTo(tapX2, tapY2);
+      ctx.lineTo(tapX2, y);
+      ctx.lineTo(x + 14, y);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#b45309";
+      ctx.strokeStyle = "#fde68a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(styleType === "water" ? "P" : "V", x, y);
+      ctx.textBaseline = "alphabetic";
+
+      const unitStr = styleType === "water" ? ` = ${val} units` : ` = ${val} V`;
+      drawSubBadge(
+        ctx,
+        x,
+        above ? y - 27 : y + 27,
+        "V",
+        sub,
+        unitStr,
+        "rgba(15, 23, 42, 0.94)",
+        "#d97706",
+        "#fde68a"
+      );
+    }
+
+    function drawParallelBranch1(ctx, styleType, dimmed, highlight) {
+      ctx.save();
+      if (dimmed) ctx.globalAlpha = 0.2;
+      drawPathConduit(ctx, PARALLEL_B1_PTS, styleType, highlight, true);
+      for (const c of charges) {
+        if (c.seg === "b1") {
+          const pos = pointOnPoly(PARALLEL_B1_PTS, c.dist);
+          drawParticle(ctx, pos.x, pos.y, pos.angle, getChargeEnergy(c), styleType, branch1Broken);
+        }
+      }
+      const b1I = branch1Broken ? 0 : PARALLEL_I1;
+      const b1V = branch1Broken ? 0 : V_CELL;
+      drawWheelOrBulb(
+        ctx, 390, 235,
+        styleType === "water" ? "Water Wheel 1" : "Bulb 1",
+        wheel1Angle, b1V * b1I, styleType, branch1Broken, "below"
+      );
+      if (!branch1Broken) {
+        drawVoltmeterOrPressure(ctx, 390, 178, 345, 235, 435, 235, "1", V_CELL, styleType, true);
+      }
+      drawAmmeterOrFlow(ctx, 535, 235, "1", b1I, styleType, "below");
+      ctx.restore();
+    }
+
+    function drawParallelBranch2(ctx, styleType, dimmed, highlight) {
+      ctx.save();
+      if (dimmed) ctx.globalAlpha = 0.2;
+      drawPathConduit(ctx, PARALLEL_B2_PTS, styleType, highlight, true);
+      for (const c of charges) {
+        if (c.seg === "b2") {
+          const pos = pointOnPoly(PARALLEL_B2_PTS, c.dist);
+          drawParticle(ctx, pos.x, pos.y, pos.angle, getChargeEnergy(c), styleType, false);
+        }
+      }
+      drawWheelOrBulb(
+        ctx, 390, 368,
+        styleType === "water" ? "Water Wheel 2" : "Bulb 2",
+        wheel2Angle, V_CELL * PARALLEL_I2, styleType, false, "above"
+      );
+      drawVoltmeterOrPressure(ctx, 390, 412, 345, 368, 435, 368, "2", V_CELL, styleType, false);
+      drawAmmeterOrFlow(ctx, 535, 368, "2", PARALLEL_I2, styleType, "below");
+      ctx.restore();
+    }
+
+    function drawParallelMain(ctx, styleType, highlight) {
+      drawPathConduit(ctx, PARALLEL_MAIN_PTS, styleType, highlight, false);
+      for (const c of charges) {
+        if (c.seg === "main") {
+          const pos = pointOnPoly(PARALLEL_MAIN_PTS, c.dist);
+          drawParticle(ctx, pos.x, pos.y, pos.angle, getChargeEnergy(c), styleType, false);
+        }
+      }
+      drawPumpOrCell(ctx, 390, 85, styleType);
+      drawVoltmeterOrPressure(ctx, 390, 34, 345, 85, 435, 85, "cell", V_CELL, styleType, true);
+      const mainI = branch1Broken ? PARALLEL_I2 : PARALLEL_I_MAIN;
+      drawAmmeterOrFlow(ctx, 640, 150, "main", mainI, styleType, "right");
+    }
+
+    function renderScene(ctx, styleType) {
+      ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      if (mode === "series") {
+        drawPathConduit(ctx, SERIES_PTS, styleType, false, false);
+        for (const c of charges) {
+          const pos = pointOnPoly(SERIES_PTS, c.dist);
+          drawParticle(ctx, pos.x, pos.y, pos.angle, getChargeEnergy(c), styleType, branch1Broken);
+        }
+        drawPumpOrCell(ctx, 390, 95, styleType);
+
+        const activeI = branch1Broken ? 0 : SERIES_I;
+        const p1 = branch1Broken ? 0 : SERIES_V1 * SERIES_I;
+        const p2 = branch1Broken ? 0 : SERIES_V2 * SERIES_I;
+
+        drawWheelOrBulb(
+          ctx, 515, 345,
+          styleType === "water" ? "Water Wheel 1" : "Bulb 1",
+          wheel1Angle, p1, styleType, branch1Broken, "above"
+        );
+        drawWheelOrBulb(
+          ctx, 265, 345,
+          styleType === "water" ? "Water Wheel 2" : "Bulb 2",
+          wheel2Angle, p2, styleType, false, "above"
+        );
+
+        drawVoltmeterOrPressure(ctx, 390, 38, 345, 95, 435, 95, "cell", V_CELL, styleType, true);
+        if (!branch1Broken) {
+          drawVoltmeterOrPressure(ctx, 515, 404, 475, 345, 555, 345, "1", SERIES_V1, styleType, false);
+          drawVoltmeterOrPressure(ctx, 265, 404, 225, 345, 305, 345, "2", SERIES_V2, styleType, false);
+        }
+
+        drawAmmeterOrFlow(ctx, 640, 215, "1", activeI, styleType, "right");
+        drawAmmeterOrFlow(ctx, 390, 345, "2", activeI, styleType, "below");
+        drawAmmeterOrFlow(ctx, 140, 215, "3", activeI, styleType, "left");
+      } else {
+        if (tracePath === "b1") {
+          drawParallelBranch2(ctx, styleType, true, false);
+          drawParallelMain(ctx, styleType, true);
+          drawParallelBranch1(ctx, styleType, false, true);
+        } else if (tracePath === "b2") {
+          drawParallelBranch1(ctx, styleType, true, false);
+          drawParallelMain(ctx, styleType, true);
+          drawParallelBranch2(ctx, styleType, false, true);
+        } else {
+          drawParallelMain(ctx, styleType, false);
+          drawParallelBranch1(ctx, styleType, false, false);
+          drawParallelBranch2(ctx, styleType, false, false);
+        }
+
+        // Junction T-connectors
+        for (const jx of [140, 640]) {
+          ctx.fillStyle = styleType === "water" ? "#38bdf8" : "#e2e8f0";
+          ctx.beginPath();
+          ctx.arc(jx, 235, styleType === "water" ? 8 : 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function renderAll() {
+      if (viewMode === "water" || viewMode === "both") {
+        renderScene(wCtx, "water");
+      }
+      if (viewMode === "circuit" || viewMode === "both") {
+        renderScene(cCtx, "circuit");
+      }
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (!paused) stepSimulation(dt);
+      renderAll();
+      requestAnimationFrame(loop);
+    }
+
+    // Quiz interaction
+    function checkQuiz(qNum, isCorrect, btn, message) {
+      const parent = btn.parentElement;
+      for (const b of parent.querySelectorAll(".quiz-btn")) {
+        b.classList.remove("correct", "wrong");
+      }
+      btn.classList.add(isCorrect ? "correct" : "wrong");
+
+      const fb = document.getElementById(`qfb-${qNum}`);
+      fb.textContent = message;
+      fb.className = "quiz-fb " + (isCorrect ? "ok" : "no");
+    }
+
+    updateUI();
+    initCharges();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

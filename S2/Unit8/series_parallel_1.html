@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Series & Parallel Circuits</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --blue: #2563eb;
+      --amber: #d97706;
+      --canvas-bg: #111827;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    /* Core Facts */
+    .concepts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .concept-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .concept-card.current-def { border-left-color: var(--blue); }
+    .concept-card.voltage-def { border-left-color: var(--amber); }
+
+    .concept-card h2 {
+      margin: 0 0 4px;
+      font-size: 0.96rem;
+    }
+
+    .concept-card.current-def h2 { color: var(--blue); }
+    .concept-card.voltage-def h2 { color: var(--amber); }
+
+    .concept-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Mode Switcher */
+    .tabs-wrap {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 20px;
+      border-radius: 7px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .sim-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sim-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .trace-group {
+      display: none;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .trace-group.visible { display: flex; }
+
+    .divider-v {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    .small-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .small-btn:hover { background: #f1f5f9; color: var(--text); }
+    .small-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+    .small-btn.trace-active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .canvas-wrap {
+      background: var(--canvas-bg);
+      padding: 8px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 780 / 455;
+      border-radius: 8px;
+    }
+
+    .trace-caption {
+      display: none;
+      padding: 8px 14px;
+      background: #eff6ff;
+      border-top: 1px solid #dbeafe;
+      color: #1e40af;
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+
+    .trace-caption.visible { display: block; }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 9px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Rules Panel */
+    .rules-panel {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .rules-panel h3 {
+      margin: 0;
+      font-size: 0.96rem;
+    }
+
+    .rule-box {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .rule-current { border-left-color: var(--blue); }
+    .rule-voltage { border-left-color: var(--amber); }
+
+    .rule-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+    }
+
+    .rule-current .rule-title { color: var(--blue); }
+    .rule-voltage .rule-title { color: var(--amber); }
+
+    .math-block {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+    }
+
+    .math-formula {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .math-formula sub, .summary-section sub {
+      font-size: 0.72em;
+      font-weight: 600;
+    }
+
+    .math-values {
+      font-family: "Consolas", "SFMono-Regular", monospace;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .rule-desc {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .faq-box {
+      display: none;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .faq-box.visible { display: block; }
+
+    .faq-box summary {
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .faq-box ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+    }
+
+    .faq-box li { margin-bottom: 5px; }
+
+    /* Summary Table */
+    .summary-section {
+      margin-top: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .summary-section h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th { background: #f8fafc; font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Series &amp; Parallel Circuits</h1>
+      <p>Understanding current and voltage through electric charge and energy</p>
+    </header>
+
+    <section class="concepts-grid">
+      <div class="concept-card current-def">
+        <h2>Current (I) — Flow of Electric Charge</h2>
+        <p>
+          Current measures how much electric charge flows past a point each second. Charges move in loops and are never used up.
+        </p>
+      </div>
+      <div class="concept-card voltage-def">
+        <h2>Voltage of Cell (V) — Energy Supplied to Charge</h2>
+        <p>
+          The cell supplies energy (<strong>6 V</strong> here) to each electric charge. Charges transfer this energy to the appliances as they pass through.
+        </p>
+      </div>
+    </section>
+
+    <div class="tabs-wrap">
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-series" onclick="setMode('series')">1. Series Circuit</button>
+        <button class="tab-btn" id="tab-parallel" onclick="setMode('parallel')">2. Parallel Circuit</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="card">
+        <div class="sim-toolbar">
+          <span class="sim-title" id="sim-title">Series Circuit</span>
+          <div class="btn-group">
+            <div class="trace-group" id="trace-group">
+              <button class="small-btn trace-active" id="trace-all" onclick="setTrace('all')">All Paths</button>
+              <button class="small-btn" id="trace-b1" onclick="setTrace('b1')">Path 1</button>
+              <button class="small-btn" id="trace-b2" onclick="setTrace('b2')">Path 2</button>
+              <div class="divider-v"></div>
+            </div>
+            <button class="small-btn" id="btn-pause" onclick="togglePause()">Pause</button>
+            <button class="small-btn" id="btn-slow" onclick="toggleSlow()">Slow Motion</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="circuitCanvas"></canvas>
+        </div>
+
+        <div class="trace-caption" id="trace-caption"></div>
+
+        <div class="legend-bar">
+          <div class="legend-items">
+            <div class="legend-item">
+              <span class="dot" style="background: #facc15;"></span>
+              <span>Full energy (6 V)</span>
+            </div>
+            <div class="legend-item">
+              <span class="dot" style="background: #fb923c;"></span>
+              <span>Partial energy (2 V)</span>
+            </div>
+            <div class="legend-item">
+              <span class="dot" style="background: #38bdf8;"></span>
+              <span>Empty (0 V)</span>
+            </div>
+          </div>
+          <div>Flow: <strong>+</strong> to <strong>−</strong></div>
+        </div>
+      </div>
+
+      <div class="card rules-panel">
+        <h3 id="panel-heading">Series Circuit Rules</h3>
+
+        <div class="rule-box rule-current">
+          <div class="rule-title">Current Rule</div>
+          <div class="math-block">
+            <div class="math-formula" id="rule-c-formula">I<sub>1</sub> = I<sub>2</sub> = I<sub>3</sub></div>
+            <div class="math-values" id="rule-c-values">2 A = 2 A = 2 A</div>
+          </div>
+          <p class="rule-desc" id="rule-c-desc"></p>
+        </div>
+
+        <div class="rule-box rule-voltage">
+          <div class="rule-title">Voltage Rule</div>
+          <div class="math-block">
+            <div class="math-formula" id="rule-v-formula">V<sub>cell</sub> = V<sub>1</sub> + V<sub>2</sub></div>
+            <div class="math-values" id="rule-v-values">6 V = 4 V + 2 V</div>
+          </div>
+          <p class="rule-desc" id="rule-v-desc"></p>
+        </div>
+
+        <details class="faq-box" id="parallel-faq">
+          <summary>Why is each branch voltage equal to the cell voltage?</summary>
+          <ul>
+            <li><strong>Current splits, not energy per charge:</strong> The stream of charges divides at the junction, but every single charge still carries the full <strong>6 V</strong> from the cell.</li>
+            <li><strong>One branch per trip:</strong> Each charge only passes through <em>one</em> appliance before returning to the cell, so it delivers all <strong>6 V</strong> to that branch.</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+
+    <section class="summary-section">
+      <h2>Summary</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Circuit Type</th>
+            <th>Current (Flow of Charge)</th>
+            <th>Voltage (Energy per Charge)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Series Circuit</strong></td>
+            <td><strong>Same at all points:</strong> I<sub>1</sub> = I<sub>2</sub> = I<sub>3</sub></td>
+            <td><strong>Cell voltage = sum of appliance voltages:</strong> V<sub>cell</sub> = V<sub>1</sub> + V<sub>2</sub></td>
+          </tr>
+          <tr>
+            <td><strong>Parallel Circuit</strong></td>
+            <td><strong>Main loop = sum of branches:</strong> I<sub>main</sub> = I<sub>1</sub> + I<sub>2</sub></td>
+            <td><strong>Cell voltage = voltage of each branch:</strong> V<sub>cell</sub> = V<sub>1</sub> = V<sub>2</sub></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("circuitCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const LOGICAL_W = 780;
+    const LOGICAL_H = 455;
+
+    // Simple, fixed textbook numbers
+    const V_CELL = 6;
+    const SERIES_I = 2, SERIES_V1 = 4, SERIES_V2 = 2;
+    const PARALLEL_I_MAIN = 3, PARALLEL_I1 = 2, PARALLEL_I2 = 1;
+
+    let mode = "series";
+    let tracePath = "all";
+    let paused = false;
+    let slowMo = false;
+
+    let charges = [];
+    let routeAccumulator = 0;
+    let lastTime = performance.now();
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = LOGICAL_W * dpr;
+      canvas.height = LOGICAL_H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    const SERIES_PTS = [
+      { x: 390, y: 95 },
+      { x: 640, y: 95 },
+      { x: 640, y: 345 },
+      { x: 140, y: 345 },
+      { x: 140, y: 95 },
+      { x: 390, y: 95 }
+    ];
+
+    const PARALLEL_MAIN_PTS = [
+      { x: 140, y: 235 },
+      { x: 140, y: 85 },
+      { x: 640, y: 85 },
+      { x: 640, y: 235 }
+    ];
+    const PARALLEL_B1_PTS = [
+      { x: 640, y: 235 },
+      { x: 140, y: 235 }
+    ];
+    const PARALLEL_B2_PTS = [
+      { x: 640, y: 235 },
+      { x: 640, y: 375 },
+      { x: 140, y: 375 },
+      { x: 140, y: 235 }
+    ];
+
+    function polyLength(pts) {
+      let len = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        len += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+      }
+      return len;
+    }
+
+    function pointOnPoly(pts, dist) {
+      let d = dist;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const segLen = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+        if (d <= segLen || i === pts.length - 2) {
+          const t = Math.max(0, Math.min(1, d / segLen));
+          return {
+            x: pts[i].x + (pts[i + 1].x - pts[i].x) * t,
+            y: pts[i].y + (pts[i + 1].y - pts[i].y) * t
+          };
+        }
+        d -= segLen;
+      }
+      return pts[0];
+    }
+
+    const L_SERIES = polyLength(SERIES_PTS);
+    const L_P_MAIN = polyLength(PARALLEL_MAIN_PTS);
+    const L_P_B1 = polyLength(PARALLEL_B1_PTS);
+    const L_P_B2 = polyLength(PARALLEL_B2_PTS);
+
+    function initCharges() {
+      charges = [];
+      routeAccumulator = 0;
+      const spacing = 44;
+
+      if (mode === "series") {
+        const count = Math.round(L_SERIES / spacing);
+        for (let i = 0; i < count; i++) {
+          charges.push({ seg: "series", dist: (i * L_SERIES) / count });
+        }
+      } else {
+        const nMain = Math.round(L_P_MAIN / spacing);
+        const nB1 = Math.round(L_P_B1 / spacing);
+        const nB2 = Math.round(L_P_B2 / spacing);
+
+        for (let i = 0; i < nMain; i++) {
+          charges.push({ seg: "main", dist: (i * L_P_MAIN) / nMain });
+        }
+        for (let i = 0; i < nB1; i++) {
+          charges.push({ seg: "b1", dist: (i * L_P_B1) / nB1 });
+        }
+        for (let i = 0; i < nB2; i++) {
+          charges.push({ seg: "b2", dist: (i * L_P_B2) / nB2 });
+        }
+      }
+    }
+
+    function updateUI() {
+      const heading = document.getElementById("panel-heading");
+      const cFormula = document.getElementById("rule-c-formula");
+      const cValues = document.getElementById("rule-c-values");
+      const cDesc = document.getElementById("rule-c-desc");
+      const vFormula = document.getElementById("rule-v-formula");
+      const vValues = document.getElementById("rule-v-values");
+      const vDesc = document.getElementById("rule-v-desc");
+
+      if (mode === "series") {
+        heading.textContent = "Series Circuit Rules";
+        cFormula.innerHTML = "I<sub>1</sub> = I<sub>2</sub> = I<sub>3</sub>";
+        cValues.textContent = `${SERIES_I} A = ${SERIES_I} A = ${SERIES_I} A`;
+        cDesc.textContent = "There is only one path. Every charge flows through both appliances, so the current is the same at all points.";
+
+        vFormula.innerHTML = "V<sub>cell</sub> = V<sub>1</sub> + V<sub>2</sub>";
+        vValues.textContent = `${V_CELL} V = ${SERIES_V1} V + ${SERIES_V2} V`;
+        vDesc.textContent = "Each charge receives 6 V of energy from the cell and shares it across Appliance 1 (4 V) and Appliance 2 (2 V) before returning empty (0 V).";
+      } else {
+        heading.textContent = "Parallel Circuit Rules";
+        cFormula.innerHTML = "I<sub>main</sub> = I<sub>1</sub> + I<sub>2</sub>";
+        cValues.textContent = `${PARALLEL_I_MAIN} A = ${PARALLEL_I1} A + ${PARALLEL_I2} A`;
+        cDesc.textContent = "At the junction, charges split into Branch 1 and Branch 2, then rejoin in the main loop.";
+
+        vFormula.innerHTML = "V<sub>cell</sub> = V<sub>1</sub> = V<sub>2</sub>";
+        vValues.textContent = `${V_CELL} V = ${V_CELL} V = ${V_CELL} V`;
+        vDesc.textContent = "Each charge receives 6 V from the cell and travels down only one branch, giving all 6 V to that appliance.";
+      }
+
+      updateTraceCaption();
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById("tab-series").classList.toggle("active", mode === "series");
+      document.getElementById("tab-parallel").classList.toggle("active", mode === "parallel");
+      document.getElementById("sim-title").textContent =
+        mode === "series" ? "Series Circuit" : "Parallel Circuit";
+
+      document.getElementById("trace-group").classList.toggle("visible", mode === "parallel");
+      document.getElementById("parallel-faq").classList.toggle("visible", mode === "parallel");
+      if (mode === "series") setTrace("all");
+
+      updateUI();
+      initCharges();
+    }
+
+    function setTrace(path) {
+      tracePath = path;
+      document.getElementById("trace-all").classList.toggle("trace-active", path === "all");
+      document.getElementById("trace-b1").classList.toggle("trace-active", path === "b1");
+      document.getElementById("trace-b2").classList.toggle("trace-active", path === "b2");
+      updateTraceCaption();
+    }
+
+    function updateTraceCaption() {
+      const cap = document.getElementById("trace-caption");
+      if (mode !== "parallel" || tracePath === "all") {
+        cap.classList.remove("visible");
+        return;
+      }
+      cap.classList.add("visible");
+      if (tracePath === "b1") {
+        cap.innerHTML = "Path 1: Charge picks up <strong>6 V</strong> at Cell → passes ONLY Appliance 1 (drops all <strong>6 V</strong>) → returns empty (0 V).";
+      } else {
+        cap.innerHTML = "Path 2: Charge picks up <strong>6 V</strong> at Cell → passes ONLY Appliance 2 (drops all <strong>6 V</strong>) → returns empty (0 V).";
+      }
+    }
+
+    function togglePause() {
+      paused = !paused;
+      const btn = document.getElementById("btn-pause");
+      btn.textContent = paused ? "Play" : "Pause";
+      btn.classList.toggle("active", paused);
+    }
+
+    function toggleSlow() {
+      slowMo = !slowMo;
+      document.getElementById("btn-slow").classList.toggle("active", slowMo);
+    }
+
+    function getChargeEnergy(c) {
+      if (mode === "series") {
+        const d = c.dist;
+        const b1Center = 625;
+        const b2Center = 875;
+        const halfBulb = 26;
+        const halfCell = 24;
+
+        if (d <= halfCell) return V_CELL * (0.5 + 0.5 * (d / halfCell));
+        if (d >= L_SERIES - halfCell) return V_CELL * (0.5 * (d - (L_SERIES - halfCell)) / halfCell);
+        if (d < b1Center - halfBulb) return V_CELL;
+        if (d <= b1Center + halfBulb) return V_CELL - SERIES_V1 * ((d - (b1Center - halfBulb)) / (2 * halfBulb));
+        if (d < b2Center - halfBulb) return V_CELL - SERIES_V1;
+        if (d <= b2Center + halfBulb) return (V_CELL - SERIES_V1) - SERIES_V2 * ((d - (b2Center - halfBulb)) / (2 * halfBulb));
+        return 0;
+      } else {
+        if (c.seg === "main") {
+          const cellCenter = 400;
+          const halfCell = 24;
+          if (c.dist < cellCenter - halfCell) return 0;
+          if (c.dist <= cellCenter + halfCell) return V_CELL * ((c.dist - (cellCenter - halfCell)) / (2 * halfCell));
+          return V_CELL;
+        } else if (c.seg === "b1") {
+          const b1Center = 250;
+          const halfBulb = 26;
+          if (c.dist < b1Center - halfBulb) return V_CELL;
+          if (c.dist <= b1Center + halfBulb) return V_CELL * (1 - (c.dist - (b1Center - halfBulb)) / (2 * halfBulb));
+          return 0;
+        } else {
+          const b2Center = 390;
+          const halfBulb = 26;
+          if (c.dist < b2Center - halfBulb) return V_CELL;
+          if (c.dist <= b2Center + halfBulb) return V_CELL * (1 - (c.dist - (b2Center - halfBulb)) / (2 * halfBulb));
+          return 0;
+        }
+      }
+    }
+
+    function stepSimulation(dt) {
+      const speedPerAmp = slowMo ? 15 : 42;
+
+      if (mode === "series") {
+        const v = SERIES_I * speedPerAmp;
+        for (const c of charges) c.dist = (c.dist + v * dt) % L_SERIES;
+      } else {
+        const vMain = PARALLEL_I_MAIN * speedPerAmp;
+        const v1 = PARALLEL_I1 * speedPerAmp;
+        const v2 = PARALLEL_I2 * speedPerAmp;
+
+        for (const c of charges) {
+          if (c.seg === "main") {
+            c.dist += vMain * dt;
+            if (c.dist >= L_P_MAIN) {
+              const overshoot = c.dist - L_P_MAIN;
+              routeAccumulator += PARALLEL_I1 / PARALLEL_I_MAIN;
+              if (routeAccumulator >= 1) {
+                routeAccumulator -= 1;
+                c.seg = "b1";
+                c.dist = overshoot * (v1 / vMain);
+              } else {
+                c.seg = "b2";
+                c.dist = overshoot * (v2 / vMain);
+              }
+            }
+          } else if (c.seg === "b1") {
+            c.dist += v1 * dt;
+            if (c.dist >= L_P_B1) {
+              c.seg = "main";
+              c.dist = (c.dist - L_P_B1) * (vMain / v1);
+            }
+          } else if (c.seg === "b2") {
+            c.dist += v2 * dt;
+            if (c.dist >= L_P_B2) {
+              c.seg = "main";
+              c.dist = (c.dist - L_P_B2) * (vMain / v2);
+            }
+          }
+        }
+      }
+    }
+
+    // --- Canvas Drawing ---
+    function drawSubBadge(x, y, base, sub, suffix, bgColor, borderColor, textColor) {
+      const mainFont = "bold 12px Consolas, monospace";
+      const subFont = "bold 9.5px Consolas, monospace";
+
+      ctx.font = mainFont;
+      const wBase = ctx.measureText(base).width;
+      const wSuf = ctx.measureText(suffix).width;
+      ctx.font = subFont;
+      const wSub = ctx.measureText(sub).width;
+
+      const textW = wBase + wSub + wSuf;
+      const boxW = textW + 14;
+      const boxH = 21;
+
+      ctx.fillStyle = bgColor;
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 1.2;
+      roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      const startX = x - textW / 2;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = textColor;
+
+      ctx.font = mainFont;
+      ctx.fillText(base, startX, y + 4);
+
+      ctx.font = subFont;
+      ctx.fillText(sub, startX + wBase, y + 7);
+
+      ctx.font = mainFont;
+      ctx.fillText(suffix, startX + wBase + wSub, y + 4);
+    }
+
+    function drawWirePath(pts, highlight = false) {
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      if (highlight) {
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+        ctx.lineWidth = 16;
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 9;
+      ctx.stroke();
+
+      ctx.strokeStyle = highlight ? "#38bdf8" : "#475569";
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+    }
+
+    function drawCell(x, y) {
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(x - 24, y - 30, 48, 60);
+
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(x - 9, y - 13);
+      ctx.lineTo(x - 9, y + 13);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x + 9, y - 22);
+      ctx.lineTo(x + 9, y + 22);
+      ctx.stroke();
+
+      ctx.font = "bold 13px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#facc15";
+      ctx.fillText("+", x + 22, y - 10);
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText("−", x - 22, y - 10);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "600 12px sans-serif";
+      ctx.fillText("Cell", x, y + 38);
+    }
+
+    function drawAppliance(x, y, label) {
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(x, y, 21, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x - 11, y - 11);
+      ctx.lineTo(x + 11, y + 11);
+      ctx.moveTo(x + 11, y - 11);
+      ctx.lineTo(x - 11, y + 11);
+      ctx.stroke();
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "600 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(label, x, y - 29);
+    }
+
+    function drawAmmeter(x, y, sub, val) {
+      ctx.fillStyle = "#1d4ed8";
+      ctx.strokeStyle = "#93c5fd";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("A", x, y);
+      ctx.textBaseline = "alphabetic";
+
+      drawSubBadge(
+        x,
+        y + 30,
+        "I",
+        sub,
+        ` = ${val} A`,
+        "rgba(17, 24, 39, 0.92)",
+        "#3b82f6",
+        "#bfdbfe"
+      );
+    }
+
+    function drawVoltmeter(x, y, tapX1, tapY1, tapX2, tapY2, sub, val, above = true) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.65)";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(tapX1, tapY1);
+      ctx.lineTo(tapX1, y);
+      ctx.lineTo(x - 14, y);
+      ctx.moveTo(tapX2, tapY2);
+      ctx.lineTo(tapX2, y);
+      ctx.lineTo(x + 14, y);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#b45309";
+      ctx.strokeStyle = "#fde68a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("V", x, y);
+      ctx.textBaseline = "alphabetic";
+
+      drawSubBadge(
+        x,
+        above ? y - 28 : y + 28,
+        "V",
+        sub,
+        ` = ${val} V`,
+        "rgba(17, 24, 39, 0.92)",
+        "#d97706",
+        "#fde68a"
+      );
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawCharge(x, y, energy) {
+      const ratio = Math.max(0, Math.min(1, energy / V_CELL));
+      let fill = ratio > 0.7 ? "#facc15" : ratio > 0.15 ? "#fb923c" : "#38bdf8";
+
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = fill;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(x, y, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (ratio > 0.03) {
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.arc(x, y, 5.8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    function drawParallelBranch1(dimmed, highlight) {
+      ctx.save();
+      if (dimmed) ctx.globalAlpha = 0.2;
+      drawWirePath(PARALLEL_B1_PTS, highlight);
+      for (const c of charges) {
+        if (c.seg === "b1") {
+          const pos = pointOnPoly(PARALLEL_B1_PTS, c.dist);
+          drawCharge(pos.x, pos.y, getChargeEnergy(c));
+        }
+      }
+      drawAppliance(390, 235, "Appliance 1");
+      drawVoltmeter(390, 178, 345, 235, 435, 235, "1", V_CELL, true);
+      drawAmmeter(535, 235, "1", PARALLEL_I1);
+      ctx.restore();
+    }
+
+    function drawParallelBranch2(dimmed, highlight) {
+      ctx.save();
+      if (dimmed) ctx.globalAlpha = 0.2;
+      drawWirePath(PARALLEL_B2_PTS, highlight);
+      for (const c of charges) {
+        if (c.seg === "b2") {
+          const pos = pointOnPoly(PARALLEL_B2_PTS, c.dist);
+          drawCharge(pos.x, pos.y, getChargeEnergy(c));
+        }
+      }
+      drawAppliance(390, 375, "Appliance 2");
+      drawVoltmeter(390, 418, 345, 375, 435, 375, "2", V_CELL, false);
+      drawAmmeter(535, 375, "2", PARALLEL_I2);
+      ctx.restore();
+    }
+
+    function drawParallelMain(highlight) {
+      drawWirePath(PARALLEL_MAIN_PTS, highlight);
+      for (const c of charges) {
+        if (c.seg === "main") {
+          const pos = pointOnPoly(PARALLEL_MAIN_PTS, c.dist);
+          drawCharge(pos.x, pos.y, getChargeEnergy(c));
+        }
+      }
+      drawCell(390, 85);
+      drawVoltmeter(390, 36, 345, 85, 435, 85, "cell", V_CELL, true);
+      drawAmmeter(640, 150, "main", PARALLEL_I_MAIN);
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      if (mode === "series") {
+        drawWirePath(SERIES_PTS);
+        for (const c of charges) {
+          const pos = pointOnPoly(SERIES_PTS, c.dist);
+          drawCharge(pos.x, pos.y, getChargeEnergy(c));
+        }
+        drawCell(390, 95);
+        drawAppliance(515, 345, "Appliance 1");
+        drawAppliance(265, 345, "Appliance 2");
+
+        drawVoltmeter(390, 42, 345, 95, 435, 95, "cell", V_CELL, true);
+        drawVoltmeter(515, 400, 475, 345, 555, 345, "1", SERIES_V1, false);
+        drawVoltmeter(265, 400, 225, 345, 305, 345, "2", SERIES_V2, false);
+
+        drawAmmeter(640, 215, "1", SERIES_I);
+        drawAmmeter(390, 345, "2", SERIES_I);
+        drawAmmeter(140, 215, "3", SERIES_I);
+      } else {
+        if (tracePath === "b1") {
+          drawParallelBranch2(true, false);
+          drawParallelMain(true);
+          drawParallelBranch1(false, true);
+        } else if (tracePath === "b2") {
+          drawParallelBranch1(true, false);
+          drawParallelMain(true);
+          drawParallelBranch2(false, true);
+        } else {
+          drawParallelMain(false);
+          drawParallelBranch1(false, false);
+          drawParallelBranch2(false, false);
+        }
+
+        for (const jx of [140, 640]) {
+          ctx.fillStyle = "#e2e8f0";
+          ctx.beginPath();
+          ctx.arc(jx, 235, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (!paused) stepSimulation(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    updateUI();
+    initCharges();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
