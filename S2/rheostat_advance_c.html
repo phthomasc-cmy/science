@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Guide to Rheostats</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #eef2f8;
+      --ink: #1a2233;
+      --muted: #5a667d;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --warm: #f59e0b;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --border: #d8e0ec;
+      --lab-bg: #0f172a;
+      --lab-panel: #1e293b;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      padding-bottom: 4rem;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 1.75rem 1.5rem 2.5rem;
+      text-align: center;
+      position: relative;
+    }
+
+    .top-bar {
+      max-width: 1120px;
+      margin: 0 auto 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 0.28rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 0.22rem;
+      gap: 0.2rem;
+      backdrop-filter: blur(6px);
+    }
+
+    .lang-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .lang-btn:hover {
+      color: #fff;
+    }
+
+    .lang-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    header h1 {
+      font-size: clamp(1.9rem, 4vw, 2.8rem);
+      font-weight: 800;
+      margin-bottom: 0.6rem;
+    }
+
+    header p {
+      max-width: 680px;
+      margin: 0 auto;
+      color: #cbd5e1;
+      font-size: 1.05rem;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    section {
+      margin-top: 2.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.75rem;
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      margin-bottom: 0.75rem;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+      color: var(--ink);
+    }
+
+    p + p {
+      margin-top: 0.75rem;
+    }
+
+    /* Simulator Layout */
+    .sim-wrapper {
+      background: var(--lab-bg);
+      color: #f8fafc;
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.2);
+      border: 1px solid #334155;
+    }
+
+    .sim-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 1rem;
+    }
+
+    .sim-header h2 {
+      color: #fff;
+      margin: 0;
+    }
+
+    .mode-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pill-btn {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #475569;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .pill-btn:hover {
+      border-color: #60a5fa;
+      color: #fff;
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(37, 99, 235, 0.5);
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 1.25rem;
+      align-items: stretch;
+    }
+
+    @media (max-width: 900px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-box {
+      background: #0b1120;
+      border: 1px solid #283548;
+      border-radius: 12px;
+      padding: 0.75rem;
+      position: relative;
+      user-select: none;
+    }
+
+    .drag-hint {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      background: rgba(15, 23, 42, 0.85);
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      pointer-events: none;
+    }
+
+    svg#circuitSvg {
+      width: 100%;
+      height: auto;
+      display: block;
+      touch-action: none;
+    }
+
+    .controls-panel {
+      background: var(--lab-panel);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-bottom: 0.35rem;
+      font-weight: 600;
+    }
+
+    .control-group label span.val {
+      color: #60a5fa;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #3b82f6;
+      cursor: pointer;
+    }
+
+    .readouts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin-top: 0.25rem;
+    }
+
+    .meter {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.65rem 0.75rem;
+    }
+
+    .meter .m-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+    }
+
+    .meter .m-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #38bdf8;
+      margin-top: 0.15rem;
+    }
+
+    .meter.warn .m-val {
+      color: #fbbf24;
+    }
+
+    .meter.hot .m-val {
+      color: #f87171;
+    }
+
+    .formula-bar {
+      background: #0f172a;
+      border-left: 4px solid #3b82f6;
+      border-radius: 6px;
+      padding: 0.75rem;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      line-height: 1.5;
+    }
+
+    .status-note {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 0.65rem 0.8rem;
+      border-radius: 8px;
+    }
+
+    /* Info Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.15rem;
+      margin-top: 1rem;
+    }
+
+    .mini-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem;
+    }
+
+    .mini-card h3 {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: #1e3a8a;
+    }
+
+    .physics-eq {
+      background: var(--accent-soft);
+      color: #1e3a8a;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      text-align: center;
+      margin: 1rem 0;
+      font-size: 1.05rem;
+    }
+
+    /* Comparison Toggle */
+    .compare-tabs {
+      display: flex;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .compare-box {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 1.5rem;
+      align-items: center;
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 1.25rem;
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 720px) {
+      .compare-box {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Quiz */
+    .quiz-item {
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+      margin-top: 1rem;
+    }
+
+    .quiz-item:first-of-type {
+      border-top: none;
+      margin-top: 0.5rem;
+      padding-top: 0;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.6rem;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.94rem;
+      transition: all 0.15s;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--accent);
+    }
+
+    .quiz-opt.correct {
+      background: #dcfce7;
+      border-color: var(--success);
+      color: #14532d;
+      font-weight: 600;
+    }
+
+    .quiz-opt.wrong {
+      background: #fee2e2;
+      border-color: var(--danger);
+      color: #7f1d1d;
+    }
+
+    .quiz-feedback {
+      margin-top: 0.5rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .wiper-handle {
+      cursor: grab;
+    }
+
+    .wiper-handle:active {
+      cursor: grabbing;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="top-bar">
+      <div class="badge" data-i18n="headerBadge">Interactive Physics &amp; Electronics Lab</div>
+      <div class="lang-switch" role="group" aria-label="Language Switcher">
+        <button class="lang-btn active" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="zh-TW">繁體中文</button>
+      </div>
+    </div>
+    <h1 data-i18n="headerTitle">Understanding the Rheostat</h1>
+    <p data-i18n="headerSubtitle">Explore how a variable resistor controls electric current by changing wire length—experiment live with our interactive sliding-coil circuit bench.</p>
+  </header>
+
+  <main class="container">
+
+    <!-- INTERACTIVE SIMULATOR -->
+    <section class="sim-wrapper" aria-label="Interactive Rheostat Simulator">
+      <div class="sim-header">
+        <div>
+          <h2 data-i18n="simTitle">⚡ Interactive Rheostat Lab Bench</h2>
+          <small style="color:#94a3b8;" data-i18n="simHint">Drag the blue wiper on the coil or adjust the sliders to observe current &amp; bulb brightness.</small>
+        </div>
+        <div class="mode-pills" role="group" aria-label="Terminal Wiring Configuration">
+          <button class="pill-btn active" data-mode="AC" data-i18n="modeACBtn">Wired: A &amp; C (Standard)</button>
+          <button class="pill-btn" data-mode="BC" data-i18n="modeBCBtn">Wired: B &amp; C (Reversed)</button>
+          <button class="pill-btn" data-mode="AB" data-i18n="modeABBtn">Wired: A &amp; B (Fixed Mistake)</button>
+        </div>
+      </div>
+
+      <div class="sim-grid">
+        <!-- SVG Circuit Visualization -->
+        <div class="canvas-box">
+          <div class="drag-hint" data-i18n="dragHint">↔ Drag the wiper knob left/right</div>
+          <svg id="circuitSvg" viewBox="0 0 700 430" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Glow filter for bulb -->
+              <filter id="bulbGlow" x="-60%" y="-60%" width="220%" height="220%">
+                <feGaussianBlur stdDeviation="12" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <!-- Ceramic cylinder gradient -->
+              <linearGradient id="ceramicGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e2e8f0" />
+                <stop offset="45%" stop-color="#cbd5e1" />
+                <stop offset="100%" stop-color="#64748b" />
+              </linearGradient>
+              <!-- Metal rod gradient -->
+              <linearGradient id="rodGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f1f5f9" />
+                <stop offset="50%" stop-color="#94a3b8" />
+                <stop offset="100%" stop-color="#475569" />
+              </linearGradient>
+            </defs>
+
+            <!-- Background Grid -->
+            <g stroke="#172236" stroke-width="1">
+              <path d="M0 50 H700 M0 100 H700 M0 150 H700 M0 200 H700 M0 250 H700 M0 300 H700 M0 350 H700 M0 400 H700" />
+              <path d="M100 0 V430 M200 0 V430 M300 0 V430 M400 0 V430 M500 0 V430 M600 0 V430" />
+            </g>
+
+            <!-- RHEOSTAT ASSEMBLY -->
+            <!-- Feet / Stands -->
+            <rect x="145" y="185" width="22" height="38" rx="3" fill="#475569" />
+            <rect x="135" y="218" width="42" height="8" rx="2" fill="#334155" />
+            <rect x="533" y="185" width="22" height="38" rx="3" fill="#475569" />
+            <rect x="523" y="218" width="42" height="8" rx="2" fill="#334155" />
+
+            <!-- Top Slide Rod Supports -->
+            <rect x="149" y="75" width="14" height="115" rx="3" fill="#64748b" />
+            <rect x="537" y="75" width="14" height="115" rx="3" fill="#64748b" />
+
+            <!-- Ceramic Core -->
+            <rect x="165" y="122" width="370" height="68" rx="8" fill="url(#ceramicGrad)" stroke="#475569" stroke-width="1.5" />
+
+            <!-- Coils (generated dynamically by JS for active/inactive color + heat glow) -->
+            <g id="coilGroup"></g>
+
+            <!-- Top Metal Sliding Bar -->
+            <rect x="145" y="83" width="415" height="12" rx="4" fill="url(#rodGrad)" stroke="#334155" stroke-width="1" />
+
+            <!-- Terminal C (on right end of top bar) -->
+            <circle cx="566" cy="89" r="9" fill="#f59e0b" stroke="#fff" stroke-width="2" />
+            <text x="582" y="93" fill="#fbbf24" font-size="13" font-weight="bold">Terminal C (Wiper)</text>
+
+            <!-- Terminal A (Left Coil End) -->
+            <circle cx="156" cy="195" r="9" fill="#f59e0b" stroke="#fff" stroke-width="2" />
+            <text x="112" y="242" fill="#fbbf24" font-size="13" font-weight="bold">Terminal A</text>
+
+            <!-- Terminal B (Right Coil End) -->
+            <circle cx="544" cy="195" r="9" fill="#f59e0b" stroke="#fff" stroke-width="2" />
+            <text x="520" y="242" fill="#fbbf24" font-size="13" font-weight="bold">Terminal B</text>
+
+            <!-- CIRCUIT WIRES (Layer below particles) -->
+            <g id="circuitWires" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></g>
+
+            <!-- ANIMATED CURRENT PARTICLES -->
+            <g id="currentDots"></g>
+
+            <!-- DRAGGABLE WIPER ASSEMBLY -->
+            <g id="wiperAssembly" class="wiper-handle" transform="translate(350, 0)">
+              <!-- Wiper block on rod -->
+              <rect x="-20" y="74" width="40" height="30" rx="5" fill="#1e293b" stroke="#60a5fa" stroke-width="2" />
+              <!-- Knob top -->
+              <rect x="-14" y="54" width="28" height="22" rx="6" fill="#2563eb" stroke="#93c5fd" stroke-width="1.5" />
+              <line x1="-6" y1="60" x2="-6" y2="70" stroke="#bfdbfe" stroke-width="1.5" />
+              <line x1="0" y1="60" x2="0" y2="70" stroke="#bfdbfe" stroke-width="1.5" />
+              <line x1="6" y1="60" x2="6" y2="70" stroke="#bfdbfe" stroke-width="1.5" />
+              <!-- Contact arm touching coil -->
+              <path d="M -5 104 L -5 123 L 5 123 L 5 104 Z" fill="#f59e0b" />
+              <circle cx="0" cy="123" r="4.5" fill="#fde047" />
+              <!-- Live resistance tag above knob -->
+              <rect x="-36" y="24" width="72" height="22" rx="5" fill="#0f172a" stroke="#3b82f6" stroke-width="1" />
+              <text id="wiperTagText" x="0" y="39" text-anchor="middle" fill="#93c5fd" font-size="11.5" font-family="monospace" font-weight="bold">25.0 Ω</text>
+            </g>
+
+            <!-- LOWER CIRCUIT COMPONENTS: BATTERY, AMMETER, LIGHT BULB -->
+            <!-- Battery (Bottom Left) -->
+            <g transform="translate(185, 345)">
+              <rect x="-38" y="-26" width="76" height="52" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+              <!-- Battery symbol -->
+              <line x1="-14" y1="-12" x2="-14" y2="12" stroke="#94a3b8" stroke-width="3" />
+              <line x1="-4" y1="-19" x2="-4" y2="19" stroke="#f8fafc" stroke-width="3" />
+              <line x1="6" y1="-12" x2="6" y2="12" stroke="#94a3b8" stroke-width="3" />
+              <line x1="16" y1="-19" x2="16" y2="19" stroke="#f8fafc" stroke-width="3" />
+              <text x="-28" y="-12" fill="#94a3b8" font-size="12" font-weight="bold">−</text>
+              <text x="22" y="-12" fill="#f87171" font-size="12" font-weight="bold">+</text>
+              <text id="svgVoltLabel" x="0" y="42" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="bold">12 V Supply</text>
+            </g>
+
+            <!-- Ammeter (Bottom Center) -->
+            <g transform="translate(350, 345)">
+              <circle cx="0" cy="0" r="28" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
+              <text x="0" y="-4" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="bold">AMMETER</text>
+              <text id="svgAmpLabel" x="0" y="13" text-anchor="middle" fill="#38bdf8" font-size="13" font-family="monospace" font-weight="bold">0.34 A</text>
+            </g>
+
+            <!-- Load Light Bulb (Bottom Right) -->
+            <g transform="translate(515, 345)">
+              <!-- Bulb glow halo -->
+              <circle id="bulbHalo" cx="0" cy="-14" r="34" fill="#fde047" opacity="0.4" filter="url(#bulbGlow)" />
+              <!-- Glass envelope -->
+              <circle id="bulbGlass" cx="0" cy="-14" r="22" fill="#334155" stroke="#94a3b8" stroke-width="2" />
+              <!-- Filament -->
+              <path d="M -8 -4 L -5 -18 L 0 -10 L 5 -18 L 8 -4" fill="none" id="bulbFilament" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- Screw base -->
+              <rect x="-10" y="8" width="20" height="14" rx="2" fill="#94a3b8" />
+              <line x1="-10" y1="13" x2="10" y2="13" stroke="#475569" stroke-width="1.5" />
+              <line x1="-10" y1="17" x2="10" y2="17" stroke="#475569" stroke-width="1.5" />
+              <text id="svgBulbLabel" x="0" y="42" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="bold">Load Bulb (10 Ω)</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Controls & Telemetry Panel -->
+        <div class="controls-panel">
+          <div class="control-group">
+            <label for="wiperSlider">
+              <span data-i18n="lblWiperPos">Wiper Position</span>
+              <span class="val" id="posPctLabel">50%</span>
+            </label>
+            <input type="range" id="wiperSlider" min="0" max="100" value="50" step="1" />
+          </div>
+
+          <div class="control-group">
+            <label for="voltSlider">
+              <span data-i18n-html="lblVoltage">Supply Voltage (V<sub>s</sub>)</span>
+              <span class="val" id="voltValLabel">12 V</span>
+            </label>
+            <input type="range" id="voltSlider" min="3" max="24" value="12" step="1" />
+          </div>
+
+          <div class="control-group">
+            <label for="maxRSlider">
+              <span data-i18n="lblMaxR">Rheostat Max Resistance</span>
+              <span class="val" id="maxRValLabel">50 Ω</span>
+            </label>
+            <input type="range" id="maxRSlider" min="10" max="100" value="50" step="5" />
+          </div>
+
+          <div class="control-group">
+            <label for="loadRSlider">
+              <span data-i18n-html="lblLoadR">Bulb Resistance (R<sub>load</sub>)</span>
+              <span class="val" id="loadRValLabel">10 Ω</span>
+            </label>
+            <input type="range" id="loadRSlider" min="5" max="40" value="10" step="1" />
+          </div>
+
+          <div class="readouts">
+            <div class="meter">
+              <div class="m-label" data-i18n-html="meterRheoR">Active R<sub>rheo</sub></div>
+              <div class="m-val" id="readRheoR">25.0 Ω</div>
+            </div>
+            <div class="meter">
+              <div class="m-label" data-i18n="meterCurrent">Circuit Current (I)</div>
+              <div class="m-val" id="readCurrent">0.34 A</div>
+            </div>
+            <div class="meter">
+              <div class="m-label" data-i18n="meterBulbP">Bulb Power</div>
+              <div class="m-val" id="readBulbP">1.18 W</div>
+            </div>
+            <div class="meter" id="heatMeter">
+              <div class="m-label" data-i18n="meterHeatP">Rheostat Heat (I²R)</div>
+              <div class="m-val" id="readHeatP">2.94 W</div>
+            </div>
+          </div>
+
+          <div class="formula-bar" id="formulaBar">
+            I = 12V / (25.0Ω + 10Ω) = 0.343 A
+          </div>
+
+          <div class="status-note" id="modeExplanation">
+            <strong>Mode A &amp; C:</strong> Current enters Wiper C, flows through the highlighted coils to Terminal A, and returns to the battery. Sliding right increases active wire length and <em>increases</em> resistance.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT IS A RHEOSTAT & PHYSICS -->
+    <section class="grid-2">
+      <div class="card">
+        <h2 data-i18n="whatTitle">📘 What is a Rheostat?</h2>
+        <p data-i18n-html="whatP1">A <strong>rheostat</strong> is a variable resistor designed to control electric current in a circuit without interrupting the flow. The name was coined in the 1840s by Sir Charles Wheatstone from the Greek words <em>rheos</em> (stream/flow) and <em>-stat</em> (regulating device).</p>
+        <p data-i18n="whatP2">Unlike tiny carbon-film potentiometers used on circuit boards, rheostats are typically built with heavy-gauge resistive wire (such as Nichrome or Constantan) wound around a heat-resistant ceramic core so they can safely dissipate significant heat.</p>
+        <div class="physics-eq">R = ρ · (L / A)</div>
+        <p style="font-size:0.92rem; color:var(--muted);" data-i18n-html="whatP3">
+          Resistance (<strong>R</strong>) increases proportionally with the active wire length (<strong>L</strong>). Moving the sliding wiper simply changes how much coiled wire the current must travel through!
+        </p>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="anatomyTitle">🛠️ Anatomy of a Sliding Rheostat</h2>
+        <div class="grid-3" style="grid-template-columns: 1fr 1fr; margin-top: 0.5rem;">
+          <div class="mini-card">
+            <h3>1. Ceramic Core</h3>
+            <p style="font-size:0.9rem;" data-i18n="anat1">An electrical insulator that supports the coils and withstands high temperatures.</p>
+          </div>
+          <div class="mini-card">
+            <h3>2. Resistance Wire</h3>
+            <p style="font-size:0.9rem;" data-i18n="anat2">High-resistivity alloy (like Nichrome) tightly wound in insulated turns.</p>
+          </div>
+          <div class="mini-card">
+            <h3>3. Sliding Wiper</h3>
+            <p style="font-size:0.9rem;" data-i18n="anat3">A spring-loaded metal contact that taps into a specific turn along the coil.</p>
+          </div>
+          <div class="mini-card">
+            <h3>4. 3 Terminals (A, B, C)</h3>
+            <p style="font-size:0.9rem;" data-i18n-html="anat4">Two fixed ends (A, B) plus one wiper terminal (C). Only <strong>two</strong> are wired as a rheostat.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RHEOSTAT VS POTENTIOMETER -->
+    <section class="card">
+      <h2 data-i18n="compareTitle">🔀 Rheostat vs. Potentiometer: What's the Difference?</h2>
+      <p style="margin-bottom: 1rem;" data-i18n-html="compareIntro">Physically, a 3-terminal sliding or rotary component can often act as either one! The difference is <strong>how it is wired</strong> and what electrical quantity it controls.</p>
+
+      <div class="compare-tabs">
+        <button class="tab-btn active" data-compare="rheo" data-i18n="tabRheo">Rheostat Configuration (2 Terminals)</button>
+        <button class="tab-btn" data-compare="pot" data-i18n="tabPot">Potentiometer Configuration (3 Terminals)</button>
+      </div>
+
+      <div class="compare-box" id="compareBox">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- TYPES & APPLICATIONS -->
+    <section class="card">
+      <h2 data-i18n="typesTitle">🌍 Common Types &amp; Real-World Uses</h2>
+      <div class="grid-3">
+        <div class="mini-card">
+          <h3>📏 Linear (Sliding)</h3>
+          <p style="font-size:0.92rem;" data-i18n="type1">The classic laboratory tube rheostat simulated above. Great for physics experiments, load banks, and calibrating instruments.</p>
+        </div>
+        <div class="mini-card">
+          <h3>🎛️ Rotary (Wire-Wound)</h3>
+          <p style="font-size:0.92rem;" data-i18n="type2">Shaped like a circular arc with a turning knob. Compact and commonly used in older dashboard dimmers and industrial motor controls.</p>
+        </div>
+        <div class="mini-card">
+          <h3>⚙️ Modern Replacement</h3>
+          <p style="font-size:0.92rem;" data-i18n-html="type3">Because rheostats waste energy as heat (<em>P = I²R</em>), modern dimmers and motor drives mostly use efficient <strong>PWM</strong> (Pulse-Width Modulation) or TRIACs instead.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUICK INTERACTIVE QUIZ -->
+    <section class="card">
+      <h2 data-i18n="quizTitle">🧠 Quick Check: Test Your Intuition</h2>
+      <div id="quizContainer"></div>
+    </section>
+
+  </main>
+
+  <script>
+    (() => {
+      // --- TRANSLATIONS ---
+      const i18n = {
+        en: {
+          pageTitle: "Interactive Guide to Rheostats",
+          headerBadge: "Interactive Physics & Electronics Lab",
+          headerTitle: "Understanding the Rheostat",
+          headerSubtitle: "Explore how a variable resistor controls electric current by changing wire length—experiment live with our interactive sliding-coil circuit bench.",
+          simTitle: "⚡ Interactive Rheostat Lab Bench",
+          simHint: "Drag the blue wiper on the coil or adjust the sliders to observe current & bulb brightness.",
+          modeACBtn: "Wired: A & C (Standard)",
+          modeBCBtn: "Wired: B & C (Reversed)",
+          modeABBtn: "Wired: A & B (Fixed Mistake)",
+          modeACTooltip: "Current flows between Wiper C and Terminal A",
+          modeBCTooltip: "Current flows between Wiper C and Terminal B",
+          modeABTooltip: "Current passes through entire coil regardless of wiper",
+          dragHint: "↔ Drag the wiper knob left/right",
+          svgSupply: (v) => `${v} V Supply`,
+          svgBulb: (r) => `Load Bulb (${r} Ω)`,
+          lblWiperPos: "Wiper Position",
+          lblVoltage: "Supply Voltage (V<sub>s</sub>)",
+          lblMaxR: "Rheostat Max Resistance",
+          lblLoadR: "Bulb Resistance (R<sub>load</sub>)",
+          meterRheoR: "Active R<sub>rheo</sub>",
+          meterCurrent: "Circuit Current (I)",
+          meterBulbP: "Bulb Power",
+          meterHeatP: "Rheostat Heat (I²R)",
+          modeTexts: {
+            AC: "<strong>Mode A &amp; C:</strong> Current enters Wiper C, flows through the highlighted coils to Terminal A, and returns to the battery. Sliding right increases active wire length and <em>increases</em> resistance.",
+            BC: "<strong>Mode B &amp; C:</strong> Current flows between Wiper C and Terminal B. Sliding right now <em>shortens</em> the active coil section, <em>decreasing</em> resistance and making the bulb brighter!",
+            AB: "<strong>Mode A &amp; B (Classic Mistake!):</strong> Both fixed ends are wired, bypassing Wiper C completely. The entire coil is always in the circuit, so sliding the wiper does nothing!"
+          },
+          whatTitle: "📘 What is a Rheostat?",
+          whatP1: "A <strong>rheostat</strong> is a variable resistor designed to control electric current in a circuit without interrupting the flow. The name was coined in the 1840s by Sir Charles Wheatstone from the Greek words <em>rheos</em> (stream/flow) and <em>-stat</em> (regulating device).",
+          whatP2: "Unlike tiny carbon-film potentiometers used on circuit boards, rheostats are typically built with heavy-gauge resistive wire (such as Nichrome or Constantan) wound around a heat-resistant ceramic core so they can safely dissipate significant heat.",
+          whatP3: "Resistance (<strong>R</strong>) increases proportionally with the active wire length (<strong>L</strong>). Moving the sliding wiper simply changes how much coiled wire the current must travel through!",
+          anatomyTitle: "🛠️ Anatomy of a Sliding Rheostat",
+          anat1: "An electrical insulator that supports the coils and withstands high temperatures.",
+          anat2: "High-resistivity alloy (like Nichrome) tightly wound in insulated turns.",
+          anat3: "A spring-loaded metal contact that taps into a specific turn along the coil.",
+          anat4: "Two fixed ends (A, B) plus one wiper terminal (C). Only <strong>two</strong> are wired as a rheostat.",
+          compareTitle: "🔀 Rheostat vs. Potentiometer: What's the Difference?",
+          compareIntro: "Physically, a 3-terminal sliding or rotary component can often act as either one! The difference is <strong>how it is wired</strong> and what electrical quantity it controls.",
+          tabRheo: "Rheostat Configuration (2 Terminals)",
+          tabPot: "Potentiometer Configuration (3 Terminals)",
+          compare: {
+            rheo: {
+              unusedLabel: "B (unused)",
+              diagramLabel: "2-Terminal Series Current Control",
+              title: "Rheostat (Variable Resistor)",
+              points: [
+                "<strong>Connections:</strong> Uses only 2 terminals (one fixed end + the wiper).",
+                "<strong>Wiring:</strong> Connected in <em>series</em> with the load (like a motor or bulb).",
+                "<strong>Purpose:</strong> Varies total circuit resistance to control <strong>electric current</strong>.",
+                "<strong>Power Rating:</strong> Usually high-wattage wire-wound construction."
+              ]
+            },
+            pot: {
+              diagramLabel: "3-Terminal Voltage Divider",
+              title: "Potentiometer (Voltage Divider)",
+              points: [
+                "<strong>Connections:</strong> Uses all 3 terminals (both fixed ends across a voltage + wiper output).",
+                "<strong>Wiring:</strong> Connected in <em>parallel</em> across the voltage source.",
+                "<strong>Purpose:</strong> Taps off a variable fraction of the input <strong>voltage</strong> (e.g., volume knob).",
+                "<strong>Power Rating:</strong> Usually low-power signal control."
+              ]
+            }
+          },
+          typesTitle: "🌍 Common Types & Real-World Uses",
+          type1: "The classic laboratory tube rheostat simulated above. Great for physics experiments, load banks, and calibrating instruments.",
+          type2: "Shaped like a circular arc with a turning knob. Compact and commonly used in older dashboard dimmers and industrial motor controls.",
+          type3: "Because rheostats waste energy as heat (<em>P = I²R</em>), modern dimmers and motor drives mostly use efficient <strong>PWM</strong> (Pulse-Width Modulation) or TRIACs instead.",
+          quizTitle: "🧠 Quick Check: Test Your Intuition",
+          wrongPrefix: "Not quite — ",
+          quiz: [
+            {
+              q: "1. What happens in our simulator if you wire Terminals A & B (ignoring Wiper C)?",
+              opts: [
+                "The resistance becomes 0 Ω.",
+                "The rheostat acts as a fixed resistor; moving the wiper has no effect.",
+                "The bulb burns out immediately."
+              ],
+              ans: 1,
+              explain: "Correct! Without Wiper C in the circuit path, current always travels through the entire length of the coil."
+            },
+            {
+              q: "2. If a rheostat is wired using Terminal A and Wiper C, how do you INCREASE circuit current?",
+              opts: [
+                "Slide the wiper closer to Terminal A (shorter active wire length).",
+                "Slide the wiper closer to Terminal B (longer active wire length).",
+                "Replace the copper connecting wires with Nichrome."
+              ],
+              ans: 0,
+              explain: "Correct! Moving closer to A shortens the resistive wire path L, lowering resistance R and allowing more current I = V/R."
+            },
+            {
+              q: "3. Why are rheostats usually built with ceramic cores and thick coiled metal wire?",
+              opts: [
+                "To store magnetic charge like a capacitor.",
+                "To safely withstand and dissipate high heat (P = I²R) created by limiting current.",
+                "Because ceramic is a great electrical conductor."
+              ],
+              ans: 1,
+              explain: "Spot on! Controlling high current creates heat inside the resistor, so ceramic insulation and heavy wire prevent melting."
+            }
+          ]
+        },
+
+        "zh-TW": {
+          pageTitle: "Rheostat 互動式學習指南",
+          headerBadge: "互動式物理與電子實驗室",
+          headerTitle: "深入理解 Rheostat（滑動變阻器）",
+          headerSubtitle: "探索 variable resistor（可變電阻器）如何透過改變導線長度來控制 electric current（電流）——在我們的互動式滑動線圈電路實驗台上進行即時實驗。",
+          simTitle: "⚡ Rheostat 互動式實驗台",
+          simHint: "在線圈上拖動藍色 Wiper（滑片）或調節滑塊，觀察 Current 與燈泡亮度的變化。",
+          modeACBtn: "接線: A & C (標準接法)",
+          modeBCBtn: "接線: B & C (反向接法)",
+          modeABBtn: "接線: A & B (固定電阻錯誤接法)",
+          modeACTooltip: "電流在 Wiper C 與 Terminal A 之間流動",
+          modeBCTooltip: "電流在 Wiper C 與 Terminal B 之間流動",
+          modeABTooltip: "無論 Wiper 在何處，電流都流經整個線圈",
+          dragHint: "↔ 左右拖動 Wiper 滑塊",
+          svgSupply: (v) => `${v} V 電源`,
+          svgBulb: (r) => `Load Bulb (${r} Ω)`,
+          lblWiperPos: "Wiper 位置",
+          lblVoltage: "供電 Voltage (V<sub>s</sub>)",
+          lblMaxR: "Rheostat 最大 Resistance",
+          lblLoadR: "燈泡 Resistance (R<sub>load</sub>)",
+          meterRheoR: "有效 R<sub>rheo</sub>",
+          meterCurrent: "電路 Current (I)",
+          meterBulbP: "燈泡 Power",
+          meterHeatP: "Rheostat 發熱 (I²R)",
+          modeTexts: {
+            AC: "<strong>A &amp; C 模式：</strong> 電流經由 Wiper C，流過橙色高亮線圈到達 Terminal A，再返回電池。向右滑動會增加有效導線長度，從而<em>增大</em> Resistance。",
+            BC: "<strong>B &amp; C 模式：</strong> 電流在 Wiper C 與 Terminal B 之間流過。此時向右滑動會<em>縮短</em>有效線圈部分，<em>減小</em> Resistance，使燈泡更亮！",
+            AB: "<strong>A &amp; B 模式（常見錯誤！）：</strong> 兩個固定端都接入電路，完全旁路了 Wiper C。整個線圈始終接入電路，因此移動 Wiper 不會產生任何效果！"
+          },
+          whatTitle: "📘 什麼是 Rheostat？",
+          whatP1: "<strong>Rheostat</strong> 是一種 variable resistor（可變電阻器），用於在不斷開電路的情況下控制電路中的 electric current（電流）。該名稱由 Sir Charles Wheatstone 於 19 世紀 40 年代提出，源自希臘語 <em>rheos</em>（流動）和 <em>-stat</em>（調節裝置）。",
+          whatP2: "與電路板上使用的小型碳膜 potentiometer（電位器）不同，Rheostat 通常採用較粗的電阻絲（如 Nichrome 或 Constantan）繞製在耐高溫的 ceramic core（陶瓷芯）上，從而能夠安全地散去大量熱量。",
+          whatP3: "Resistance (<strong>R</strong>) 與有效導線長度 (<strong>L</strong>) 成正比。移動滑動 Wiper 實際上就是改變電流必須流經的線圈導線長度！",
+          anatomyTitle: "🛠️ 滑動 Rheostat 的結構組成",
+          anat1: "作為電絕緣體，用於支撐線圈並承受高溫。",
+          anat2: "高電阻率合金（如 Nichrome）緊密繞製而成的絕緣線圈匝。",
+          anat3: "帶有彈簧壓力的金屬觸點，可沿線圈接觸並連接到某一特定匝位置。",
+          anat4: "包含兩個固定端 (A, B) 和一個 Wiper 端 (C)。作為 Rheostat 使用時，只需連接其中<strong>兩個</strong> Terminal。",
+          compareTitle: "🔀 Rheostat 與 Potentiometer：有什麼區別？",
+          compareIntro: "從物理結構上看，一個三端（3-terminal）滑動或旋轉元件往往可以同時勝任這兩種角色！區別在於<strong>接線方式</strong>以及它所控制的電學物理量。",
+          tabRheo: "Rheostat 接法 (2 個 Terminal)",
+          tabPot: "Potentiometer 接法 (3 個 Terminal)",
+          compare: {
+            rheo: {
+              unusedLabel: "B (未接)",
+              diagramLabel: "2-Terminal Series 電流控制",
+              title: "Rheostat (Variable Resistor)",
+              points: [
+                "<strong>接線方式：</strong> 僅使用 2 個 Terminal（一個固定端 + Wiper 端）。",
+                "<strong>電路連接：</strong> 與負載（如馬達或燈泡）<strong>series（串聯）</strong>。",
+                "<strong>主要作用：</strong> 改變電路總 Resistance，從而控制 <strong>electric current（電流）</strong>。",
+                "<strong>功率等級：</strong> 通常採用高功率 wire-wound（線繞）結構。"
+              ]
+            },
+            pot: {
+              diagramLabel: "3-Terminal Voltage Divider",
+              title: "Potentiometer (Voltage Divider)",
+              points: [
+                "<strong>接線方式：</strong> 使用全部 3 個 Terminal（兩個固定端接在電壓兩端 + Wiper 輸出）。",
+                "<strong>電路連接：</strong> 與電源<strong>parallel（並聯）</strong>。",
+                "<strong>主要作用：</strong> 分取輸入 <strong>voltage（電壓）</strong> 的可變比例（例如音量旋鈕）。",
+                "<strong>功率等級：</strong> 通常用於低功率訊號控制。"
+              ]
+            }
+          },
+          typesTitle: "🌍 常見類型與實際應用",
+          type1: "即上方模擬的經典實驗室管式 Rheostat。非常適合物理實驗、load bank（負載箱）以及儀表校準。",
+          type2: "呈圓弧形結構並配有旋轉旋鈕。體積緊湊，常用於早期儀表板調光器和工業馬達控制。",
+          type3: "由於 Rheostat 會以發熱形式浪費能量 (<em>P = I²R</em>)，現代調光器和馬達驅動器大多改用高效率的 <strong>PWM</strong> (Pulse-Width Modulation) 或 <strong>TRIAC</strong>。",
+          quizTitle: "🧠 快速測驗：檢驗你的直覺",
+          wrongPrefix: "差一點——",
+          quiz: [
+            {
+              q: "1. 在我們的模擬器中，如果只連接 Terminal A 和 B（忽略 Wiper C），會發生什麼？",
+              opts: [
+                "Resistance 變為 0 Ω。",
+                "Rheostat 變成一個固定電阻；移動 Wiper 沒有任何效果。",
+                "燈泡會立即燒毀。"
+              ],
+              ans: 1,
+              explain: "答對了！電路路徑中如果沒有接入 Wiper C，電流將始終流經線圈的完整長度。"
+            },
+            {
+              q: "2. 如果 Rheostat 連接的是 Terminal A 和 Wiper C，如何增大電路中的 Current？",
+              opts: [
+                "將 Wiper 滑向更靠近 Terminal A 的位置（縮短有效導線長度）。",
+                "將 Wiper 滑向更靠近 Terminal B 的位置（增加有效導線長度）。",
+                "把銅質連接導線換成 Nichrome。"
+              ],
+              ans: 0,
+              explain: "答對了！向 A 端靠近會縮短電阻絲路徑 L，降低 Resistance R，從而允許更大的 Current I = V/R 通過。"
+            },
+            {
+              q: "3. 為什麼 Rheostat 通常採用 Ceramic Core（陶瓷芯）和較粗的金屬繞線製造？",
+              opts: [
+                "為了像 Capacitor（電容器）一樣儲存電荷或磁場能量。",
+                "為了安全承受並散發限制電流時產生的高熱量 (P = I²R)。",
+                "因為陶瓷是一種極佳的電導體。"
+              ],
+              ans: 1,
+              explain: "完全正確！限制大電流會在電阻內部產生大量熱量，因此陶瓷絕緣體和粗金屬線可以防止熔毀。"
+            }
+          ]
+        }
+      };
+
+      // --- STATE ---
+      const state = {
+        lang: "en",
+        pos: 0.5,         // 0.0 (left/A) to 1.0 (right/B)
+        voltage: 12,      // Volts
+        maxR: 50,         // Ohms
+        loadR: 10,        // Ohms
+        mode: "AC",       // "AC", "BC", "AB"
+        compareTab: "rheo",
+        quizChoices: [null, null, null]
+      };
+
+      // Geometry constants for SVG rheostat coil
+      const COIL_X1 = 175;
+      const COIL_X2 = 525;
+      const COIL_W = COIL_X2 - COIL_X1;
+      const NUM_TURNS = 38;
+
+      // DOM refs
+      const svg = document.getElementById("circuitSvg");
+      const coilGroup = document.getElementById("coilGroup");
+      const circuitWires = document.getElementById("circuitWires");
+      const currentDotsGroup = document.getElementById("currentDots");
+      const wiperAssembly = document.getElementById("wiperAssembly");
+      const wiperTagText = document.getElementById("wiperTagText");
+
+      const wiperSlider = document.getElementById("wiperSlider");
+      const voltSlider = document.getElementById("voltSlider");
+      const maxRSlider = document.getElementById("maxRSlider");
+      const loadRSlider = document.getElementById("loadRSlider");
+
+      const posPctLabel = document.getElementById("posPctLabel");
+      const voltValLabel = document.getElementById("voltValLabel");
+      const maxRValLabel = document.getElementById("maxRValLabel");
+      const loadRValLabel = document.getElementById("loadRValLabel");
+
+      const readRheoR = document.getElementById("readRheoR");
+      const readCurrent = document.getElementById("readCurrent");
+      const readBulbP = document.getElementById("readBulbP");
+      const readHeatP = document.getElementById("readHeatP");
+      const heatMeter = document.getElementById("heatMeter");
+      const formulaBar = document.getElementById("formulaBar");
+      const modeExplanation = document.getElementById("modeExplanation");
+
+      const svgVoltLabel = document.getElementById("svgVoltLabel");
+      const svgAmpLabel = document.getElementById("svgAmpLabel");
+      const svgBulbLabel = document.getElementById("svgBulbLabel");
+      const bulbHalo = document.getElementById("bulbHalo");
+      const bulbGlass = document.getElementById("bulbGlass");
+      const bulbFilament = document.getElementById("bulbFilament");
+
+      const compareBox = document.getElementById("compareBox");
+      const quizContainer = document.getElementById("quizContainer");
+
+      // Build coil turns SVG elements once
+      const turnElements = [];
+      for (let i = 0; i < NUM_TURNS; i++) {
+        const tx = COIL_X1 + (i / (NUM_TURNS - 1)) * COIL_W;
+        const turn = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        turn.setAttribute("x", (tx - 3.2).toFixed(1));
+        turn.setAttribute("y", "119");
+        turn.setAttribute("width", "6.4");
+        turn.setAttribute("height", "74");
+        turn.setAttribute("rx", "3");
+        turn.setAttribute("stroke", "#0f172a");
+        turn.setAttribute("stroke-width", "1");
+        coilGroup.appendChild(turn);
+        turnElements.push({ el: turn, frac: i / (NUM_TURNS - 1) });
+      }
+
+      // Particle pool for animated current flow
+      const NUM_PARTICLES = 18;
+      const particles = [];
+      for (let i = 0; i < NUM_PARTICLES; i++) {
+        const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        c.setAttribute("r", "4");
+        c.setAttribute("fill", "#38bdf8");
+        currentDotsGroup.appendChild(c);
+        particles.push({ el: c, t: i / NUM_PARTICLES });
+      }
+
+      // Helper: compute active resistance & path points
+      function computePhysics() {
+        let activeR = 0;
+        if (state.mode === "AC") {
+          activeR = state.pos * state.maxR;
+        } else if (state.mode === "BC") {
+          activeR = (1 - state.pos) * state.maxR;
+        } else {
+          activeR = state.maxR;
+        }
+
+        const totalR = activeR + state.loadR;
+        const current = state.voltage / totalR;
+        const bulbPower = current * current * state.loadR;
+        const heatPower = current * current * activeR;
+
+        return { activeR, totalR, current, bulbPower, heatPower };
+      }
+
+      let activePathPoints = [];
+
+      function getPointOnPolyline(pts, normT) {
+        if (pts.length < 2) return { x: 0, y: 0 };
+        let totalLen = 0;
+        const segLens = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const dx = pts[i + 1][0] - pts[i][0];
+          const dy = pts[i + 1][1] - pts[i][1];
+          const len = Math.hypot(dx, dy);
+          segLens.push(len);
+          totalLen += len;
+        }
+        let target = (normT % 1) * totalLen;
+        for (let i = 0; i < segLens.length; i++) {
+          if (target <= segLens[i] || i === segLens.length - 1) {
+            const ratio = segLens[i] === 0 ? 0 : target / segLens[i];
+            return {
+              x: pts[i][0] + (pts[i + 1][0] - pts[i][0]) * ratio,
+              y: pts[i][1] + (pts[i + 1][1] - pts[i][1]) * ratio
+            };
+          }
+          target -= segLens[i];
+        }
+        return { x: pts[0][0], y: pts[0][1] };
+      }
+
+      function render() {
+        const dict = i18n[state.lang];
+        const { activeR, current, bulbPower, heatPower } = computePhysics();
+        const wiperX = COIL_X1 + state.pos * COIL_W;
+
+        wiperAssembly.setAttribute("transform", `translate(${wiperX.toFixed(1)}, 0)`);
+        wiperTagText.textContent = `${activeR.toFixed(1)} Ω`;
+
+        posPctLabel.textContent = `${Math.round(state.pos * 100)}%`;
+        voltValLabel.textContent = `${state.voltage} V`;
+        maxRValLabel.textContent = `${state.maxR} Ω`;
+        loadRValLabel.textContent = `${state.loadR} Ω`;
+
+        readRheoR.textContent = `${activeR.toFixed(1)} Ω`;
+        readCurrent.textContent = `${current.toFixed(2)} A`;
+        readBulbP.textContent = `${bulbPower.toFixed(2)} W`;
+        readHeatP.textContent = `${heatPower.toFixed(2)} W`;
+
+        svgVoltLabel.textContent = dict.svgSupply(state.voltage);
+        svgAmpLabel.textContent = `${current.toFixed(2)} A`;
+        svgBulbLabel.textContent = dict.svgBulb(state.loadR);
+
+        heatMeter.classList.remove("warn", "hot");
+        if (heatPower > 8) heatMeter.classList.add("hot");
+        else if (heatPower > 3) heatMeter.classList.add("warn");
+
+        formulaBar.textContent = `I = ${state.voltage}V / (${activeR.toFixed(1)}Ω + ${state.loadR}Ω) = ${current.toFixed(3)} A`;
+        modeExplanation.innerHTML = dict.modeTexts[state.mode];
+
+        const heatRatio = Math.min(1, heatPower / 12);
+        const activeColor = heatRatio > 0.55 ? "#ef4444" : (heatRatio > 0.25 ? "#f97316" : "#f59e0b");
+        const inactiveColor = "#64748b";
+
+        turnElements.forEach(({ el, frac }) => {
+          let isActive = false;
+          if (state.mode === "AC") isActive = frac <= state.pos + 0.015;
+          else if (state.mode === "BC") isActive = frac >= state.pos - 0.015;
+          else isActive = true;
+
+          el.setAttribute("fill", isActive ? activeColor : inactiveColor);
+        });
+
+        const brightness = Math.min(1, Math.pow(bulbPower / 15, 0.65));
+        bulbHalo.setAttribute("opacity", (brightness * 0.85).toFixed(2));
+        bulbHalo.setAttribute("r", (22 + brightness * 28).toFixed(1));
+        bulbGlass.setAttribute("fill", `rgba(253, 224, 71, ${(0.08 + brightness * 0.82).toFixed(2)})`);
+        bulbFilament.setAttribute("stroke", brightness > 0.15 ? "#fef08a" : "#78716c");
+        bulbFilament.setAttribute("stroke-width", (2 + brightness * 1.8).toFixed(1));
+
+        circuitWires.innerHTML = "";
+        const drawWire = (pts, color, dashed = false) => {
+          const pl = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+          pl.setAttribute("points", pts.map(p => p.join(",")).join(" "));
+          pl.setAttribute("stroke", color);
+          if (dashed) pl.setAttribute("stroke-dasharray", "6 6");
+          circuitWires.appendChild(pl);
+        };
+
+        if (state.mode === "AC") {
+          const loop = [
+            [223, 345], [322, 345], [378, 345], [495, 345],
+            [535, 345], [625, 345], [625, 89], [566, 89],
+            [wiperX, 89], [wiperX, 156], [175, 156], [156, 195],
+            [80, 195], [80, 345], [147, 345]
+          ];
+          drawWire([[223, 345], [322, 345]], "#3b82f6");
+          drawWire([[378, 345], [495, 345]], "#3b82f6");
+          drawWire([[535, 345], [625, 345], [625, 89], [566, 89]], "#3b82f6");
+          drawWire([[156, 195], [80, 195], [80, 345], [147, 345]], "#3b82f6");
+          drawWire([[544, 195], [560, 195]], "#475569", true);
+          activePathPoints = loop;
+        } else if (state.mode === "BC") {
+          const loop = [
+            [223, 345], [322, 345], [378, 345], [495, 345],
+            [535, 345], [625, 345], [625, 89], [566, 89],
+            [wiperX, 89], [wiperX, 156], [525, 156], [544, 195],
+            [592, 195], [592, 404], [80, 404], [80, 345], [147, 345]
+          ];
+          drawWire([[223, 345], [322, 345]], "#3b82f6");
+          drawWire([[378, 345], [495, 345]], "#3b82f6");
+          drawWire([[535, 345], [625, 345], [625, 89], [566, 89]], "#3b82f6");
+          drawWire([[544, 195], [592, 195], [592, 404], [80, 404], [80, 345], [147, 345]], "#3b82f6");
+          drawWire([[156, 195], [140, 195]], "#475569", true);
+          activePathPoints = loop;
+        } else {
+          const loop = [
+            [223, 345], [322, 345], [378, 345], [495, 345],
+            [535, 345], [625, 345], [625, 195], [544, 195],
+            [525, 156], [175, 156], [156, 195],
+            [80, 195], [80, 345], [147, 345]
+          ];
+          drawWire([[223, 345], [322, 345]], "#3b82f6");
+          drawWire([[378, 345], [495, 345]], "#3b82f6");
+          drawWire([[535, 345], [625, 345], [625, 195], [544, 195]], "#3b82f6");
+          drawWire([[156, 195], [80, 195], [80, 345], [147, 345]], "#3b82f6");
+          activePathPoints = loop;
+        }
+      }
+
+      // Animation loop for moving current particles
+      let lastTime = performance.now();
+      function animate(now) {
+        const dt = (now - lastTime) / 1000;
+        lastTime = now;
+
+        const { current } = computePhysics();
+        const speed = Math.min(0.65, current * 0.18);
+
+        particles.forEach((p) => {
+          p.t = (p.t + speed * dt) % 1;
+          const pt = getPointOnPolyline(activePathPoints, p.t);
+          p.el.setAttribute("cx", pt.x.toFixed(1));
+          p.el.setAttribute("cy", pt.y.toFixed(1));
+          p.el.setAttribute("opacity", current > 0.01 ? "0.95" : "0.2");
+        });
+
+        requestAnimationFrame(animate);
+      }
+
+      // --- COMPARISON SECTION ---
+      function renderCompare() {
+        const type = state.compareTab;
+        const data = i18n[state.lang].compare[type];
+        const svgMarkup = type === "rheo" ? `
+          <svg viewBox="0 0 260 150" style="width:100%;max-width:280px;display:block;margin:auto;">
+            <rect x="10" y="10" width="240" height="130" rx="10" fill="#0f172a"/>
+            <path d="M 35 85 L 65 85 L 75 68 L 90 102 L 105 68 L 120 102 L 135 68 L 150 102 L 165 68 L 175 85 L 220 85" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M 120 35 L 120 62" stroke="#38bdf8" stroke-width="3"/>
+            <polygon points="120,66 114,56 126,56" fill="#38bdf8"/>
+            <path d="M 120 35 L 220 35" stroke="#38bdf8" stroke-width="3"/>
+            <circle cx="35" cy="85" r="5" fill="#fbbf24"/>
+            <circle cx="220" cy="35" r="5" fill="#38bdf8"/>
+            <circle cx="175" cy="85" r="4" fill="#64748b"/>
+            <text x="35" y="108" fill="#fbbf24" font-size="11" text-anchor="middle">A</text>
+            <text x="175" y="108" fill="#64748b" font-size="11" text-anchor="middle">${data.unusedLabel}</text>
+            <text x="220" y="25" fill="#38bdf8" font-size="11" text-anchor="middle">C (Wiper)</text>
+            <text x="130" y="128" fill="#94a3b8" font-size="11" text-anchor="middle">${data.diagramLabel}</text>
+          </svg>` : `
+          <svg viewBox="0 0 260 150" style="width:100%;max-width:280px;display:block;margin:auto;">
+            <rect x="10" y="10" width="240" height="130" rx="10" fill="#0f172a"/>
+            <path d="M 35 85 L 65 85 L 75 68 L 90 102 L 105 68 L 120 102 L 135 68 L 150 102 L 165 68 L 175 85 L 215 85" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M 120 35 L 120 62" stroke="#38bdf8" stroke-width="3"/>
+            <polygon points="120,66 114,56 126,56" fill="#38bdf8"/>
+            <path d="M 120 35 L 215 35" stroke="#38bdf8" stroke-width="3"/>
+            <circle cx="35" cy="85" r="5" fill="#fbbf24"/>
+            <circle cx="215" cy="85" r="5" fill="#fbbf24"/>
+            <circle cx="215" cy="35" r="5" fill="#38bdf8"/>
+            <text x="35" y="108" fill="#fbbf24" font-size="11" text-anchor="middle">A (+V)</text>
+            <text x="215" y="108" fill="#fbbf24" font-size="11" text-anchor="middle">B (0V)</text>
+            <text x="215" y="25" fill="#38bdf8" font-size="11" text-anchor="middle">V out</text>
+            <text x="130" y="128" fill="#94a3b8" font-size="11" text-anchor="middle">${data.diagramLabel}</text>
+          </svg>`;
+
+        compareBox.innerHTML = `
+          <div>${svgMarkup}</div>
+          <div>
+            <h3 style="margin-bottom:0.6rem;">${data.title}</h3>
+            <ul style="padding-left:1.15rem; display:flex; flex-direction:column; gap:0.45rem; font-size:0.94rem;">
+              ${data.points.map(p => `<li>${p}</li>`).join("")}
+            </ul>
+          </div>
+        `;
+      }
+
+      // --- QUIZ SECTION ---
+      function renderQuiz() {
+        const dict = i18n[state.lang];
+        quizContainer.innerHTML = "";
+
+        dict.quiz.forEach((item, qIdx) => {
+          const div = document.createElement("div");
+          div.className = "quiz-item";
+          div.innerHTML = `<p><strong>${item.q}</strong></p><div class="quiz-options"></div><div class="quiz-feedback"></div>`;
+          const optsDiv = div.querySelector(".quiz-options");
+          const fbDiv = div.querySelector(".quiz-feedback");
+          const chosen = state.quizChoices[qIdx];
+
+          item.opts.forEach((optText, oIdx) => {
+            const btn = document.createElement("button");
+            btn.className = "quiz-opt";
+            btn.textContent = optText;
+
+            if (chosen !== null) {
+              btn.disabled = true;
+              if (oIdx === item.ans) btn.classList.add("correct");
+              else if (oIdx === chosen) btn.classList.add("wrong");
+            }
+
+            btn.addEventListener("click", () => {
+              state.quizChoices[qIdx] = oIdx;
+              renderQuiz();
+            });
+            optsDiv.appendChild(btn);
+          });
+
+          if (chosen !== null) {
+            if (chosen === item.ans) {
+              fbDiv.style.color = "var(--success)";
+              fbDiv.textContent = item.explain;
+            } else {
+              fbDiv.style.color = "var(--danger)";
+              fbDiv.textContent = dict.wrongPrefix + item.explain;
+            }
+          }
+
+          quizContainer.appendChild(div);
+        });
+      }
+
+      // --- LANGUAGE SWITCHING ---
+      function applyLanguage(lang) {
+        state.lang = lang;
+        const dict = i18n[lang];
+
+        document.documentElement.lang = lang;
+        document.title = dict.pageTitle;
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.dataset.i18n;
+          if (dict[key] !== undefined) el.textContent = dict[key];
+        });
+
+        document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+          const key = el.dataset.i18nHtml;
+          if (dict[key] !== undefined) el.innerHTML = dict[key];
+        });
+
+        // Update mode button tooltips
+        document.querySelector('[data-mode="AC"]').title = dict.modeACTooltip;
+        document.querySelector('[data-mode="BC"]').title = dict.modeBCTooltip;
+        document.querySelector('[data-mode="AB"]').title = dict.modeABTooltip;
+
+        document.querySelectorAll(".lang-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.lang === lang);
+        });
+
+        renderCompare();
+        renderQuiz();
+        render();
+      }
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applyLanguage(btn.dataset.lang);
+        });
+      });
+
+      // --- SIMULATOR INTERACTIONS ---
+      wiperSlider.addEventListener("input", (e) => {
+        state.pos = Number(e.target.value) / 100;
+        render();
+      });
+
+      voltSlider.addEventListener("input", (e) => {
+        state.voltage = Number(e.target.value);
+        render();
+      });
+
+      maxRSlider.addEventListener("input", (e) => {
+        state.maxR = Number(e.target.value);
+        render();
+      });
+
+      loadRSlider.addEventListener("input", (e) => {
+        state.loadR = Number(e.target.value);
+        render();
+      });
+
+      document.querySelectorAll(".pill-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.mode = btn.dataset.mode;
+          render();
+        });
+      });
+
+      // Direct SVG Dragging on Wiper (Mouse & Touch via Pointer Events)
+      let dragging = false;
+
+      function updatePosFromPointer(clientX) {
+        const rect = svg.getBoundingClientRect();
+        const svgX = ((clientX - rect.left) / rect.width) * 700;
+        const clamped = Math.max(COIL_X1, Math.min(COIL_X2, svgX));
+        state.pos = (clamped - COIL_X1) / COIL_W;
+        wiperSlider.value = Math.round(state.pos * 100);
+        render();
+      }
+
+      wiperAssembly.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        wiperAssembly.setPointerCapture(e.pointerId);
+        updatePosFromPointer(e.clientX);
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        updatePosFromPointer(e.clientX);
+      });
+
+      window.addEventListener("pointerup", () => {
+        dragging = false;
+      });
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.compareTab = btn.dataset.compare;
+          renderCompare();
+        });
+      });
+
+      // Init
+      applyLanguage("en");
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>

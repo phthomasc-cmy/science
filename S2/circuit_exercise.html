@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physics Circuit Worksheet & Question Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style id="printPageStyle">
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 7mm 9mm;
+      }
+    }
+  </style>
+  <style>
+    /* Textbook & UI Typography */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+
+    .textbook-serif {
+      font-family: 'Crimson Pro', 'Times New Roman', Georgia, serif;
+    }
+
+    .svg-label {
+      font-family: 'Crimson Pro', 'Times New Roman', Georgia, serif;
+      font-size: 16.5px;
+      fill: #111827;
+    }
+
+    .svg-symbol {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      fill: #111827;
+    }
+
+    /* Teacher Red Answer Key Style matching textbook edition */
+    .teacher-red {
+      color: #b91c1c;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+    }
+
+    .teacher-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #b91c1c;
+      color: #ffffff;
+      width: 15px;
+      height: 19px;
+      border-radius: 2px;
+      font-size: 11px;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Custom clean number input without spinners */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Print Stylesheet for clean Student Worksheets & Teacher Keys */
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        border-radius: 0 !important;
+        break-inside: avoid;
+      }
+      .circuit-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 12px !important;
+      }
+      .student-input {
+        border: none !important;
+        background: transparent !important;
+        color: transparent !important;
+      }
+      .explanation-box {
+        display: none !important;
+      }
+
+      /* 2-per-A4 (Portrait) sizing */
+      body.print-two-up .print-sheet {
+        padding: 2mm 0 !important;
+      }
+      body.print-two-up .print-meta-bar {
+        padding-bottom: 1.5mm !important;
+        margin-bottom: 2.5mm !important;
+        font-size: 11px !important;
+      }
+      body.print-two-up .question-header {
+        margin-bottom: 2.5mm !important;
+        gap: 10px !important;
+      }
+      body.print-two-up .question-num,
+      body.print-two-up .question-title {
+        font-size: 16px !important;
+        line-height: 1.25 !important;
+      }
+      body.print-two-up .circuit-svg-wrap {
+        max-width: 100% !important;
+        margin: 0 !important;
+      }
+      body.print-two-up .circuit-svg-wrap svg {
+        max-height: 44mm !important;
+        width: auto !important;
+        max-width: 100% !important;
+      }
+      body.print-two-up .circuit-letter {
+        font-size: 14px !important;
+      }
+      body.print-two-up .circuit-note {
+        font-size: 12px !important;
+        margin-top: 1px !important;
+        margin-bottom: 2px !important;
+      }
+      body.print-two-up .answer-rows-wrap {
+        margin-top: 2mm !important;
+        max-width: 48mm !important;
+      }
+      body.print-two-up .answer-rows-wrap > div {
+        margin-top: 1.5mm !important;
+        font-size: 13px !important;
+      }
+      body.print-two-up .teacher-badge {
+        width: 12px !important;
+        height: 15px !important;
+        margin-right: 6px !important;
+      }
+      body.print-two-up .teacher-red {
+        font-size: 12.5px !important;
+      }
+
+      /* Extra compact sizing when printing 2-per-A4 with 6 circuits */
+      body.print-two-up.print-six-circuits .print-meta-bar {
+        padding-bottom: 1mm !important;
+        margin-bottom: 1.5mm !important;
+        font-size: 10px !important;
+      }
+      body.print-two-up.print-six-circuits .question-header {
+        margin-bottom: 1.5mm !important;
+      }
+      body.print-two-up.print-six-circuits .question-num,
+      body.print-two-up.print-six-circuits .question-title {
+        font-size: 13.5px !important;
+      }
+      body.print-two-up.print-six-circuits .circuit-grid {
+        gap: 6px 10px !important;
+      }
+      body.print-two-up.print-six-circuits .circuit-svg-wrap svg {
+        max-height: 28mm !important;
+      }
+      body.print-two-up.print-six-circuits .circuit-letter {
+        font-size: 12px !important;
+      }
+      body.print-two-up.print-six-circuits .circuit-note {
+        font-size: 10.5px !important;
+      }
+      body.print-two-up.print-six-circuits .answer-rows-wrap {
+        margin-top: 1mm !important;
+        max-width: 44mm !important;
+      }
+      body.print-two-up.print-six-circuits .answer-rows-wrap > div {
+        margin-top: 0.6mm !important;
+        font-size: 11px !important;
+        line-height: 1.15 !important;
+      }
+      body.print-two-up.print-six-circuits .teacher-red {
+        font-size: 10.5px !important;
+      }
+
+      .print-cut-divider {
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+        margin: 4mm 0 !important;
+        color: #9ca3af;
+        font-size: 10px;
+      }
+      .print-cut-line {
+        flex: 1;
+        border-top: 1px dashed #9ca3af;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen py-6 px-3 sm:px-6 lg:px-8 print-two-up">
+
+  <!-- Control Toolbar (Hidden when printing) -->
+  <header class="no-print max-w-6xl mx-auto mb-6 bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-5">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+            Physics Curriculum Generator
+          </span>
+          <span id="presetBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+            Original Textbook Preset
+          </span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-bold text-gray-900 mt-1">
+          Series &amp; Parallel Circuits Worksheet Generator
+        </h1>
+      </div>
+
+      <!-- Mode Selector & Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <div class="flex items-center gap-1.5">
+          <label for="modeSelect" class="sr-only">Worksheet Mode</label>
+          <select id="modeSelect"
+            class="px-3 py-2.5 rounded-lg text-sm font-medium text-gray-800 bg-gray-50 hover:bg-gray-100 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+            <option value="classic">Classic Textbook (3 Circuits: a–c)</option>
+            <option value="extended">Extended Practice (6 Circuits: a–f)</option>
+            <option value="challenge">Mixed Challenge (Harder)</option>
+          </select>
+        </div>
+
+        <button id="btnNewSet" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Generate New Set
+        </button>
+
+        <button id="btnOriginal" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-300 transition cursor-pointer">
+          Original Textbook Problem
+        </button>
+
+        <button id="btnToggleKey" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          <span id="toggleKeyLabel">Show Answer Key</span>
+        </button>
+
+        <div class="flex items-center gap-1.5">
+          <label for="printLayoutSelect" class="sr-only">Print Layout</label>
+          <select id="printLayoutSelect"
+            class="px-3 py-2.5 rounded-lg text-sm font-medium text-gray-800 bg-gray-50 hover:bg-gray-100 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+            <option value="two" selected>Print: 2 per A4 (Portrait)</option>
+            <option value="one">Print: 1 per A4 (Landscape)</option>
+          </select>
+        </div>
+
+        <button id="btnPrint" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 border border-gray-300 shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          Print / Save PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Student Interactive Grading Bar -->
+    <div class="mt-4 pt-3.5 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnCheck" type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          Check Answers
+        </button>
+        <button id="btnClear" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition cursor-pointer">
+          Clear Inputs
+        </button>
+        <button id="btnToggleSteps" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-indigo-700 hover:bg-indigo-50 transition cursor-pointer">
+          <span id="toggleStepsLabel">Show Worked Solutions</span>
+        </button>
+      </div>
+
+      <!-- Score Pill -->
+      <div id="scoreDisplay" class="hidden items-center gap-2 px-3.5 py-1.5 rounded-lg bg-gray-50 border border-gray-200 text-sm font-semibold">
+        <span class="text-gray-600">Score:</span>
+        <span id="scoreValue" class="text-base font-bold text-indigo-700">0 / 11 marks</span>
+        <span id="scoreMessage" class="text-xs font-medium px-2 py-0.5 rounded bg-indigo-100 text-indigo-800"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Primary Interactive / Printable Worksheet -->
+  <main id="primarySheet" class="print-sheet max-w-6xl mx-auto bg-white rounded-xl shadow-md border border-gray-200 p-6 sm:p-10">
+    <!-- Populated dynamically via renderApp() -->
+  </main>
+
+  <!-- Print-Only Cut Line & Second Copy (Shown when Print Layout = 2 per A4) -->
+  <div id="printCutDivider" class="hidden print-cut-divider max-w-6xl mx-auto">
+    <div class="print-cut-line"></div>
+    <span>✂ Cut here</span>
+    <div class="print-cut-line"></div>
+  </div>
+
+  <section id="duplicateSheet" aria-hidden="true" class="hidden print-sheet max-w-6xl mx-auto bg-white p-6 sm:p-10">
+    <!-- Populated dynamically when 2-per-A4 print layout is active -->
+  </section>
+
+  <script>
+    /**
+     * Physics Circuit Worksheet & Question Generator
+     * Supports 7 distinct circuit archetypes (Type A through Type G),
+     * Classic (3 circuits), Extended (6 circuits), and Mixed Challenge modes,
+     * 1-per-A4 or 2-per-A4 print layouts, crisp vector SVG schematics, and automated grading.
+     */
+
+    // Application State
+    const state = {
+      mode: 'classic', // 'classic' | 'extended' | 'challenge'
+      printLayout: 'two', // 'two' (2 per A4 Portrait) | 'one' (1 per A4 Landscape)
+      showAnswerKey: false,
+      showSteps: false,
+      isChecked: false,
+      userInputs: {},
+      circuits: [], // Array of circuit objects with assigned letter 'a', 'b', 'c', ...
+      isOriginal: true
+    };
+
+    // Exact preset from the uploaded textbook image
+    const ORIGINAL_CIRCUITS = [
+      {
+        letter: 'a',
+        type: 'A',
+        V1: 12, V2: 3, V3: 9,
+        I1: 2, I2: 2, I3: 2,
+        givenVoltages: ['V1', 'V2'],
+        givenCurrent: 'I2',
+        note: '',
+        unknowns: [
+          { key: 'I1', label: 'I', sub: '1', value: 2, unit: 'A' },
+          { key: 'I3', label: 'I', sub: '3', value: 2, unit: 'A' },
+          { key: 'V3', label: 'V', sub: '3', value: 9, unit: 'V' }
+        ],
+        steps: [
+          '<strong>Current is identical everywhere</strong> in a series circuit: <em>I</em><sub>1</sub> = <em>I</em><sub>3</sub> = <em>I</em><sub>2</sub> = <strong>2 A</strong>.',
+          '<strong>Supply voltage equals the sum of component voltages</strong> (<em>V</em><sub>1</sub> = <em>V</em><sub>2</sub> + <em>V</em><sub>3</sub>): <em>V</em><sub>3</sub> = 12 V − 3 V = <strong>9 V</strong>.'
+        ]
+      },
+      {
+        letter: 'b',
+        type: 'B',
+        comp1: 'bulb',
+        comp2: 'resistor',
+        V1: 6, V2: 6, V3: 6,
+        I1: 3, I2: 1, I3: 2, I4: 3,
+        givenVoltage: 'V1',
+        givenCurrents: ['I3', 'I4'],
+        note: '',
+        unknowns: [
+          { key: 'V2', label: 'V', sub: '2', value: 6, unit: 'V' },
+          { key: 'V3', label: 'V', sub: '3', value: 6, unit: 'V' },
+          { key: 'I1', label: 'I', sub: '1', value: 3, unit: 'A' },
+          { key: 'I2', label: 'I', sub: '2', value: 1, unit: 'A' }
+        ],
+        steps: [
+          '<strong>Voltage across parallel branches is equal</strong> to the supply voltage: <em>V</em><sub>2</sub> = <em>V</em><sub>3</sub> = <em>V</em><sub>1</sub> = <strong>6 V</strong>.',
+          '<strong>Main current entering and leaving the battery is equal</strong>: <em>I</em><sub>1</sub> = <em>I</em><sub>4</sub> = <strong>3 A</strong>.',
+          '<strong>Current splits at junctions</strong> (<em>I</em><sub>4</sub> = <em>I</em><sub>2</sub> + <em>I</em><sub>3</sub>): <em>I</em><sub>2</sub> = 3 A − 2 A = <strong>1 A</strong>.'
+        ]
+      },
+      {
+        letter: 'c',
+        type: 'C',
+        bulbCount: 2,
+        V1: 10, V2: 5, V3: 5,
+        I1: 2, I2: 2, I3: 2,
+        givenVoltage: 'V1',
+        givenCurrent: 'I1',
+        note: '(The bulbs are identical)',
+        unknowns: [
+          { key: 'V2', label: 'V', sub: '2', value: 5, unit: 'V' },
+          { key: 'V3', label: 'V', sub: '3', value: 5, unit: 'V' },
+          { key: 'I2', label: 'I', sub: '2', value: 2, unit: 'A' },
+          { key: 'I3', label: 'I', sub: '3', value: 2, unit: 'A' }
+        ],
+        steps: [
+          '<strong>Identical bulbs in series share voltage equally</strong>: <em>V</em><sub>2</sub> = <em>V</em><sub>3</sub> = 10 V ÷ 2 = <strong>5 V</strong>.',
+          '<strong>Current is the same at every point</strong> in a series loop: <em>I</em><sub>2</sub> = <em>I</em><sub>3</sub> = <em>I</em><sub>1</sub> = <strong>2 A</strong>.'
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       UTILITY HELPERS
+       ========================================================================= */
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* =========================================================================
+       7 CIRCUIT ARCHETYPE GENERATORS (Types A through G)
+       ========================================================================= */
+
+    function generateTypeA(challengeMode = false) {
+      const V2 = randInt(2, 9);
+      const V3 = randInt(2, 9);
+      const V1 = V2 + V3;
+      const I = randInt(1, 5);
+
+      const allCurrents = ['I1', 'I2', 'I3'];
+      const givenCurrent = pickRandom(allCurrents);
+      const unknownCurrents = allCurrents.filter(k => k !== givenCurrent);
+
+      const voltageConfigs = challengeMode
+        ? [['V2', 'V3'], ['V1', 'V3'], ['V2', 'V3']]
+        : [['V1', 'V2'], ['V1', 'V3'], ['V2', 'V3']];
+      const givenVoltages = pickRandom(voltageConfigs);
+      const missingV = ['V1', 'V2', 'V3'].find(v => !givenVoltages.includes(v));
+      const vMap = { V1, V2, V3 };
+
+      const unknowns = [
+        ...unknownCurrents.map(k => ({
+          key: k, label: 'I', sub: k.slice(1), value: I, unit: 'A'
+        })),
+        { key: missingV, label: 'V', sub: missingV.slice(1), value: vMap[missingV], unit: 'V' }
+      ];
+
+      const vExplanation = missingV === 'V1'
+        ? `<strong>Total supply voltage equals the sum of series voltages</strong>: <em>V</em><sub>1</sub> = <em>V</em><sub>2</sub> + <em>V</em><sub>3</sub> = ${V2} V + ${V3} V = <strong>${V1} V</strong>.`
+        : `<strong>Supply voltage equals the sum of series voltages</strong> (<em>V</em><sub>1</sub> = <em>V</em><sub>2</sub> + <em>V</em><sub>3</sub>): <em>V</em><sub>${missingV.slice(1)}</sub> = ${V1} V − ${vMap[givenVoltages.find(v => v !== 'V1')]} V = <strong>${vMap[missingV]} V</strong>.`;
+
+      return {
+        type: 'A',
+        V1, V2, V3,
+        I1: I, I2: I, I3: I,
+        givenVoltages,
+        givenCurrent,
+        note: '',
+        unknowns,
+        steps: [
+          `<strong>Current is the same everywhere</strong> in a series loop: ${unknownCurrents[0]} = ${unknownCurrents[1]} = ${givenCurrent} = <strong>${I} A</strong>.`,
+          vExplanation
+        ]
+      };
+    }
+
+    function generateTypeB() {
+      const compCombos = [
+        ['bulb', 'resistor'],
+        ['bulb', 'bulb'],
+        ['resistor', 'resistor']
+      ];
+      const [comp1, comp2] = pickRandom(compCombos);
+
+      const V = randInt(3, 18);
+      const I2 = randInt(1, 5);
+      const I3 = randInt(1, 5);
+      const I1 = I2 + I3;
+      const I4 = I1;
+
+      const givenVoltage = pickRandom(['V1', 'V2', 'V3']);
+      const unknownVoltages = ['V1', 'V2', 'V3'].filter(v => v !== givenVoltage);
+
+      const solvableCurrentPairs = [
+        ['I1', 'I2'],
+        ['I1', 'I3'],
+        ['I4', 'I2'],
+        ['I4', 'I3'],
+        ['I2', 'I3']
+      ];
+      const givenCurrents = pickRandom(solvableCurrentPairs);
+      const unknownCurrents = ['I1', 'I2', 'I3', 'I4'].filter(k => !givenCurrents.includes(k));
+      const iMap = { I1, I2, I3, I4 };
+
+      const unknowns = [
+        ...unknownVoltages.map(v => ({
+          key: v, label: 'V', sub: v.slice(1), value: V, unit: 'V'
+        })),
+        ...unknownCurrents.map(k => ({
+          key: k, label: 'I', sub: k.slice(1), value: iMap[k], unit: 'A'
+        }))
+      ];
+
+      return {
+        type: 'B',
+        comp1,
+        comp2,
+        V1: V, V2: V, V3: V,
+        I1, I2, I3, I4,
+        givenVoltage,
+        givenCurrents,
+        note: '',
+        unknowns,
+        steps: [
+          `<strong>Voltage is identical across parallel branches</strong> and the source: ${unknownVoltages.join(' = ')} = ${givenVoltage} = <strong>${V} V</strong>.`,
+          `<strong>Junction rule (KCL)</strong>: Main current entering/leaving battery is <em>I</em><sub>1</sub> = <em>I</em><sub>4</sub> = <em>I</em><sub>2</sub> + <em>I</em><sub>3</sub> = ${I2} A + ${I3} A = <strong>${I1} A</strong>.`
+        ]
+      };
+    }
+
+    function generateTypeC(challengeMode = false) {
+      const bulbCount = challengeMode ? 3 : pickRandom([2, 3]);
+      const perBulbV = randInt(2, 8);
+      const V1 = perBulbV * bulbCount;
+      const I = randInt(1, 5);
+
+      const voltageKeys = bulbCount === 2 ? ['V1', 'V2', 'V3'] : ['V1', 'V2', 'V3', 'V4'];
+      const givenVoltage = challengeMode
+        ? pickRandom(voltageKeys.slice(1))
+        : pickRandom(voltageKeys);
+      const unknownVoltages = voltageKeys.filter(v => v !== givenVoltage);
+
+      const currentKeys = bulbCount === 2 ? ['I1', 'I2', 'I3'] : ['I1', 'I2', 'I3', 'I4'];
+      const givenCurrent = pickRandom(currentKeys);
+      const unknownCurrents = currentKeys.filter(k => k !== givenCurrent);
+
+      const vMap = { V1, V2: perBulbV, V3: perBulbV, V4: perBulbV };
+
+      const unknowns = [
+        ...unknownVoltages.map(v => ({
+          key: v, label: 'V', sub: v.slice(1), value: vMap[v], unit: 'V'
+        })),
+        ...unknownCurrents.map(k => ({
+          key: k, label: 'I', sub: k.slice(1), value: I, unit: 'A'
+        }))
+      ];
+
+      const vRule = givenVoltage === 'V1'
+        ? `<strong>${bulbCount} identical bulbs share supply voltage equally</strong>: each bulb gets ${V1} V ÷ ${bulbCount} = <strong>${perBulbV} V</strong>.`
+        : `<strong>Identical bulbs have equal voltage (${perBulbV} V each)</strong>, so total battery voltage is <em>V</em><sub>1</sub> = ${bulbCount} × ${perBulbV} V = <strong>${V1} V</strong>.`;
+
+      return {
+        type: 'C',
+        bulbCount,
+        V1, V2: perBulbV, V3: perBulbV, V4: perBulbV,
+        I1: I, I2: I, I3: I, I4: I,
+        givenVoltage,
+        givenCurrent,
+        note: '(The bulbs are identical)',
+        unknowns,
+        steps: [
+          vRule,
+          `<strong>Current is uniform throughout a series loop</strong>: ${unknownCurrents.join(' = ')} = ${givenCurrent} = <strong>${I} A</strong>.`
+        ]
+      };
+    }
+
+    function generateTypeD() {
+      const branchTypes = pickRandom([
+        ['bulb', 'bulb', 'bulb'],
+        ['bulb', 'resistor', 'bulb'],
+        ['bulb', 'bulb', 'resistor']
+      ]);
+      const V = randInt(4, 15);
+      const I2 = randInt(1, 4);
+      const I3 = randInt(1, 4);
+      const I4 = randInt(1, 4);
+      const I1 = I2 + I3 + I4;
+      const I5 = I1;
+
+      const givenVoltage = pickRandom(['V1', 'V2', 'V3', 'V4']);
+      const unknownVoltages = ['V1', 'V2', 'V3', 'V4'].filter(v => v !== givenVoltage);
+
+      const currentTriples = [
+        ['I1', 'I2', 'I3'],
+        ['I1', 'I2', 'I4'],
+        ['I5', 'I3', 'I4'],
+        ['I2', 'I3', 'I4']
+      ];
+      const givenCurrents = pickRandom(currentTriples);
+      const unknownCurrents = ['I1', 'I2', 'I3', 'I4', 'I5'].filter(k => !givenCurrents.includes(k));
+      const iMap = { I1, I2, I3, I4, I5 };
+
+      const unknowns = [
+        ...unknownVoltages.map(v => ({
+          key: v, label: 'V', sub: v.slice(1), value: V, unit: 'V'
+        })),
+        ...unknownCurrents.map(k => ({
+          key: k, label: 'I', sub: k.slice(1), value: iMap[k], unit: 'A'
+        }))
+      ];
+
+      return {
+        type: 'D',
+        branchTypes,
+        V1: V, V2: V, V3: V, V4: V,
+        I1, I2, I3, I4, I5,
+        givenVoltage,
+        givenCurrents,
+        note: '',
+        unknowns,
+        steps: [
+          `<strong>All 3 parallel branches receive the full battery voltage</strong>: ${unknownVoltages.join(' = ')} = <strong>${V} V</strong>.`,
+          `<strong>Total current equals the sum of the 3 branch currents</strong>: <em>I</em><sub>1</sub> = <em>I</em><sub>5</sub> = <em>I</em><sub>2</sub> + <em>I</em><sub>3</sub> + <em>I</em><sub>4</sub> = ${I2} + ${I3} + ${I4} = <strong>${I1} A</strong>.`
+        ]
+      };
+    }
+
+    function generateTypeE() {
+      const V2 = randInt(2, 8);
+      const Vpar = randInt(3, 9);
+      const V1 = V2 + Vpar;
+      const V3 = Vpar;
+      const V4 = Vpar;
+
+      const I2 = randInt(1, 4);
+      const I3 = randInt(1, 4);
+      const I1 = I2 + I3;
+      const I4 = I1;
+
+      const vPairs = [
+        ['V1', 'V2'],
+        ['V1', 'V3'],
+        ['V2', 'V4']
+      ];
+      const givenVoltages = pickRandom(vPairs);
+      const unknownVoltages = ['V1', 'V2', 'V3', 'V4'].filter(v => !givenVoltages.includes(v));
+      const vMap = { V1, V2, V3, V4 };
+
+      const cPairs = [
+        ['I1', 'I2'],
+        ['I4', 'I3'],
+        ['I2', 'I3']
+      ];
+      const givenCurrents = pickRandom(cPairs);
+      const unknownCurrents = ['I1', 'I2', 'I3', 'I4'].filter(k => !givenCurrents.includes(k));
+      const iMap = { I1, I2, I3, I4 };
+
+      const unknowns = [
+        ...unknownVoltages.map(v => ({
+          key: v, label: 'V', sub: v.slice(1), value: vMap[v], unit: 'V'
+        })),
+        ...unknownCurrents.map(k => ({
+          key: k, label: 'I', sub: k.slice(1), value: iMap[k], unit: 'A'
+        }))
+      ];
+
+      return {
+        type: 'E',
+        V1, V2, V3, V4,
+        I1, I2, I3, I4,
+        givenVoltages,
+        givenCurrents,
+        note: '',
+        unknowns,
+        steps: [
+          `<strong>Parallel branches have equal voltage</strong> (<em>V</em><sub>3</sub> = <em>V</em><sub>4</sub> = ${Vpar} V), and <strong>series + parallel voltages sum to supply</strong>: <em>V</em><sub>1</sub> = <em>V</em><sub>2</sub> + <em>V</em><sub>parallel</sub> (${V1} V = ${V2} V + ${Vpar} V).`,
+          `<strong>Main current splits across the parallel section</strong>: <em>I</em><sub>1</sub> = <em>I</em><sub>4</sub> = <em>I</em><sub>2</sub> + <em>I</em><sub>3</sub> = ${I2} A + ${I3} A = <strong>${I1} A</strong>.`
+        ]
+      };
+    }
+
+    function generateTypeF() {
+      const V2 = randInt(2, 6);
+      const V3 = randInt(2, 6);
+      const V4 = randInt(2, 6);
+      const V1 = V2 + V3 + V4;
+      const I = randInt(1, 5);
+
+      const missingV = pickRandom(['V1', 'V2', 'V3', 'V4']);
+      const givenVoltages = ['V1', 'V2', 'V3', 'V4'].filter(v => v !== missingV);
+      const vMap = { V1, V2, V3, V4 };
+
+      const givenCurrent = pickRandom(['I1', 'I2', 'I3']);
+      const unknownCurrents = ['I1', 'I2', 'I3'].filter(k => k !== givenCurrent);
+
+      const unknowns = [
+        { key: missingV, label: 'V', sub: missingV.slice(1), value: vMap[missingV], unit: 'V' },
+        ...unknownCurrents.map(k => ({
+          key: k, label: 'I', sub: k.slice(1), value: I, unit: 'A'
+        }))
+      ];
+
+      const vRule = missingV === 'V1'
+        ? `<strong>Total voltage equals the sum of all 3 series voltages</strong>: <em>V</em><sub>1</sub> = ${V2} + ${V3} + ${V4} = <strong>${V1} V</strong>.`
+        : `<strong>Supply voltage equals the sum of component voltages</strong> (<em>V</em><sub>1</sub> = <em>V</em><sub>2</sub> + <em>V</em><sub>3</sub> + <em>V</em><sub>4</sub>): <em>V</em><sub>${missingV.slice(1)}</sub> = ${V1} − (${givenVoltages.filter(v => v !== 'V1').map(v => vMap[v]).join(' + ')}) = <strong>${vMap[missingV]} V</strong>.`;
+
+      return {
+        type: 'F',
+        V1, V2, V3, V4,
+        I1: I, I2: I, I3: I,
+        givenVoltages,
+        givenCurrent,
+        note: '',
+        unknowns,
+        steps: [
+          vRule,
+          `<strong>Current is identical everywhere</strong> in a single series loop: ${unknownCurrents.join(' = ')} = <strong>${I} A</strong>.`
+        ]
+      };
+    }
+
+    function generateTypeG(challengeMode = false) {
+      const bulbCount = challengeMode ? 3 : pickRandom([2, 3]);
+      const V = randInt(4, 15);
+      const branchI = randInt(1, 4);
+      const mainI = branchI * bulbCount;
+
+      const vKeys = bulbCount === 2 ? ['V1', 'V2', 'V3'] : ['V1', 'V2', 'V3', 'V4'];
+      const givenVoltage = pickRandom(vKeys);
+      const unknownVoltages = vKeys.filter(v => v !== givenVoltage);
+
+      const iKeys = bulbCount === 2 ? ['I1', 'I2', 'I3', 'I4'] : ['I1', 'I2', 'I3', 'I4', 'I5'];
+      const mainIn = 'I1';
+      const mainOut = bulbCount === 2 ? 'I4' : 'I5';
+      const givenCurrent = pickRandom([mainIn, mainOut]);
+      const unknownCurrents = iKeys.filter(k => k !== givenCurrent);
+
+      const unknowns = [
+        ...unknownVoltages.map(v => ({
+          key: v, label: 'V', sub: v.slice(1), value: V, unit: 'V'
+        })),
+        ...unknownCurrents.map(k => ({
+          key: k,
+          label: 'I',
+          sub: k.slice(1),
+          value: (k === mainIn || k === mainOut) ? mainI : branchI,
+          unit: 'A'
+        }))
+      ];
+
+      return {
+        type: 'G',
+        bulbCount,
+        V1: V, V2: V, V3: V, V4: V,
+        I1: mainI, I2: branchI, I3: branchI, I4: bulbCount === 2 ? mainI : branchI, I5: mainI,
+        givenVoltage,
+        givenCurrent,
+        note: '(The bulbs are identical)',
+        unknowns,
+        steps: [
+          `<strong>Parallel branches receive full source voltage</strong>: ${unknownVoltages.join(' = ')} = <strong>${V} V</strong>.`,
+          `<strong>${bulbCount} identical parallel branches divide main current equally</strong>: each branch receives ${mainI} A ÷ ${bulbCount} = <strong>${branchI} A</strong>, and ${givenCurrent === mainIn ? mainOut : mainIn} = <strong>${mainI} A</strong>.`
+        ]
+      };
+    }
+
+    function generateWorksheetByMode(mode) {
+      let selectedGenerators = [];
+
+      if (mode === 'classic') {
+        selectedGenerators = [
+          pickRandom([() => generateTypeA(false), () => generateTypeF()]),
+          pickRandom([() => generateTypeB(), () => generateTypeD()]),
+          pickRandom([() => generateTypeC(false), () => generateTypeG(false), () => generateTypeE()])
+        ];
+      } else if (mode === 'extended') {
+        const pool = shuffle([
+          () => generateTypeA(false),
+          () => generateTypeB(),
+          () => generateTypeC(false),
+          () => generateTypeD(),
+          () => generateTypeE(),
+          () => generateTypeF(),
+          () => generateTypeG(false)
+        ]);
+        selectedGenerators = pool.slice(0, 6);
+      } else {
+        const challengePool = shuffle([
+          () => generateTypeE(),
+          () => generateTypeD(),
+          () => generateTypeG(true),
+          () => generateTypeC(true),
+          () => generateTypeF(),
+          () => generateTypeA(true)
+        ]);
+        selectedGenerators = challengePool.slice(0, 6);
+      }
+
+      const letters = ['a', 'b', 'c', 'd', 'e', 'f'];
+      return selectedGenerators.map((genFn, idx) => {
+        const circuit = genFn();
+        circuit.letter = letters[idx];
+        return circuit;
+      });
+    }
+
+    /* =========================================================================
+       SVG SCHEMATIC PRIMITIVES (Textbook Physics Vector Graphics)
+       ========================================================================= */
+
+    function svgBattery(cx, cy) {
+      return `
+        <text x="${cx - 27}" y="${cy - 8}" class="svg-symbol" text-anchor="middle">+</text>
+        <text x="${cx + 27}" y="${cy - 8}" class="svg-symbol" text-anchor="middle">−</text>
+        <line x1="${cx - 15}" y1="${cy - 13}" x2="${cx - 15}" y2="${cy + 13}" stroke="#111827" stroke-width="1.6" />
+        <line x1="${cx - 7}"  y1="${cy - 6}"  x2="${cx - 7}"  y2="${cy + 6}"  stroke="#111827" stroke-width="3.2" />
+        <line x1="${cx - 4}"  y1="${cy}"      x2="${cx + 4}"  y2="${cy}"      stroke="#111827" stroke-width="1.5" stroke-dasharray="2,2" />
+        <line x1="${cx + 7}"  y1="${cy - 13}" x2="${cx + 7}"  y2="${cy + 13}" stroke="#111827" stroke-width="1.6" />
+        <line x1="${cx + 15}" y1="${cy - 6}"  x2="${cx + 15}" y2="${cy + 6}"  stroke="#111827" stroke-width="3.2" />
+      `;
+    }
+
+    function svgBulb(cx, cy, r = 16) {
+      const inner = Math.round(r * 0.48);
+      return `
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#111827" stroke-width="1.5" />
+        <path d="M ${cx - r} ${cy} L ${cx - inner} ${cy} A ${inner} ${inner} 0 0 1 ${cx + inner} ${cy} L ${cx + r} ${cy}"
+              fill="none" stroke="#111827" stroke-width="1.5" />
+      `;
+    }
+
+    function svgResistorVertical(cx, cy, w = 15, h = 40) {
+      return `
+        <rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}"
+              fill="#ffffff" stroke="#111827" stroke-width="1.5" />
+      `;
+    }
+
+    function svgResistorHorizontal(cx, cy, w = 40, h = 15) {
+      return `
+        <rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}"
+              fill="#ffffff" stroke="#111827" stroke-width="1.5" />
+      `;
+    }
+
+    function svgHorizComp(type, cx, cy, size = 16) {
+      return type === 'bulb' ? svgBulb(cx, cy, size) : svgResistorHorizontal(cx, cy, size * 2.5, size * 0.9);
+    }
+
+    function svgBraceTop(cx, yBottom, halfWidth = 30) {
+      const tipY = yBottom - 10;
+      const midY = yBottom - 4.5;
+      return `
+        <path d="M ${cx - halfWidth} ${yBottom}
+                 Q ${cx - halfWidth} ${midY}, ${cx - halfWidth + 6} ${midY}
+                 L ${cx - 4.5} ${midY}
+                 Q ${cx} ${midY}, ${cx} ${tipY}
+                 Q ${cx} ${midY}, ${cx + 4.5} ${midY}
+                 L ${cx + halfWidth - 6} ${midY}
+                 Q ${cx + halfWidth} ${midY}, ${cx + halfWidth} ${yBottom}"
+              fill="none" stroke="#111827" stroke-width="1.2" />
+      `;
+    }
+
+    function svgBraceRight(xLeft, cy, halfHeight = 23) {
+      const tipX = xLeft + 10;
+      const midX = xLeft + 4.5;
+      return `
+        <path d="M ${xLeft} ${cy - halfHeight}
+                 Q ${midX} ${cy - halfHeight}, ${midX} ${cy - halfHeight + 6}
+                 L ${midX} ${cy - 4}
+                 Q ${midX} ${cy}, ${tipX} ${cy}
+                 Q ${midX} ${cy}, ${midX} ${cy + 4}
+                 L ${midX} ${cy + halfHeight - 6}
+                 Q ${midX} ${cy + halfHeight}, ${xLeft} ${cy + halfHeight}"
+              fill="none" stroke="#111827" stroke-width="1.2" />
+      `;
+    }
+
+    function svgBraceLeft(xRight, cy, halfHeight = 23) {
+      const tipX = xRight - 10;
+      const midX = xRight - 4.5;
+      return `
+        <path d="M ${xRight} ${cy - halfHeight}
+                 Q ${midX} ${cy - halfHeight}, ${midX} ${cy - halfHeight + 6}
+                 L ${midX} ${cy - 4}
+                 Q ${midX} ${cy}, ${tipX} ${cy}
+                 Q ${midX} ${cy}, ${midX} ${cy + 4}
+                 L ${midX} ${cy + halfHeight - 6}
+                 Q ${midX} ${cy + halfHeight}, ${xRight} ${cy + halfHeight}"
+              fill="none" stroke="#111827" stroke-width="1.2" />
+      `;
+    }
+
+    function svgCurrentArrow(x, y, dir) {
+      let points = '';
+      if (dir === 'left') {
+        points = `${x - 5},${y} ${x + 4},${y - 4.5} ${x + 4},${y + 4.5}`;
+      } else if (dir === 'right') {
+        points = `${x + 5},${y} ${x - 4},${y - 4.5} ${x - 4},${y + 4.5}`;
+      } else if (dir === 'up') {
+        points = `${x},${y - 5} ${x - 4.5},${y + 4} ${x + 4.5},${y + 4}`;
+      } else if (dir === 'down') {
+        points = `${x},${y + 5} ${x - 4.5},${y - 4} ${x + 4.5},${y - 4}`;
+      }
+      return `<polygon points="${points}" fill="#111827" />`;
+    }
+
+    function svgVarText(x, y, letter, sub, valueStr = '', anchor = 'middle') {
+      const suffix = valueStr ? ` = ${valueStr}` : '';
+      return `
+        <text x="${x}" y="${y}" class="svg-label" text-anchor="${anchor}">
+          <tspan font-style="italic">${letter}</tspan><tspan dy="3" font-size="11.5">${sub}</tspan><tspan dy="-3">${suffix}</tspan>
+        </text>
+      `;
+    }
+
+    /* =========================================================================
+       7 VECTOR CIRCUIT DIAGRAM RENDERERS (Types A–G)
+       Zero-overlap layout: exterior braces/labels sit outside loop perimeter,
+       generous viewBox dimensions, and wide branch spacing for mobile & print.
+       ========================================================================= */
+
+    function renderDiagramA(d) {
+      const leftX = 95, rightX = 255, topY = 62, botY = 204;
+      const batX = 178, resY = 133, bulbX = 180;
+
+      const v1Str = d.givenVoltages.includes('V1') ? `${d.V1} V` : '';
+      const v2Str = d.givenVoltages.includes('V2') ? `${d.V2} V` : '';
+      const v3Str = d.givenVoltages.includes('V3') ? `${d.V3} V` : '';
+
+      const i1Str = d.givenCurrent === 'I1' ? `${d.I1} A` : '';
+      const i2Str = d.givenCurrent === 'I2' ? `${d.I2} A` : '';
+      const i3Str = d.givenCurrent === 'I3' ? `${d.I3} A` : '';
+
+      return `
+        <svg viewBox="0 0 335 245" class="w-full h-auto select-none">
+          <polyline points="${batX - 15},${topY} ${leftX},${topY} ${leftX},${botY} ${rightX},${botY} ${rightX},${topY} ${batX + 15},${topY}"
+                    fill="none" stroke="#111827" stroke-width="1.5" />
+          ${svgBattery(batX, topY)}
+          ${svgResistorVertical(leftX, resY)}
+          ${svgBulb(bulbX, botY, 17)}
+
+          ${svgBraceTop(batX, topY - 18, 32)}
+          ${svgVarText(batX, topY - 33, 'V', '1', v1Str, 'middle')}
+
+          <!-- V2 placed cleanly outside on the left of the resistor -->
+          ${svgBraceLeft(leftX - 13, resY, 23)}
+          ${svgVarText(leftX - 27, resY + 5, 'V', '2', v2Str, 'end')}
+
+          ${svgBraceTop(bulbX, botY - 21, 22)}
+          ${svgVarText(bulbX, botY - 35, 'V', '3', v3Str, 'middle')}
+
+          ${svgCurrentArrow(118, topY, 'left')}
+          ${svgVarText(118, topY - 12, 'I', '1', i1Str, 'middle')}
+
+          ${svgCurrentArrow(124, botY, 'right')}
+          ${svgVarText(124, botY + 23, 'I', '2', i2Str, 'middle')}
+
+          ${svgCurrentArrow(rightX, 133, 'up')}
+          ${svgVarText(rightX + 10, 138, 'I', '3', i3Str, 'start')}
+        </svg>
+      `;
+    }
+
+    function renderDiagramB(d) {
+      const leftX = 88, rightX = 262, topY = 62, midY = 148, botY = 228;
+      const batX = 175, compX = 186;
+
+      const v1Str = d.givenVoltage === 'V1' ? `${d.V1} V` : '';
+      const v2Str = d.givenVoltage === 'V2' ? `${d.V2} V` : '';
+      const v3Str = d.givenVoltage === 'V3' ? `${d.V3} V` : '';
+
+      const i1Str = d.givenCurrents.includes('I1') ? `${d.I1} A` : '';
+      const i2Str = d.givenCurrents.includes('I2') ? `${d.I2} A` : '';
+      const i3Str = d.givenCurrents.includes('I3') ? `${d.I3} A` : '';
+      const i4Str = d.givenCurrents.includes('I4') ? `${d.I4} A` : '';
+
+      return `
+        <svg viewBox="0 0 340 268" class="w-full h-auto select-none">
+          <polyline points="${batX - 15},${topY} ${leftX},${topY} ${leftX},${botY} ${rightX},${botY} ${rightX},${topY} ${batX + 15},${topY}"
+                    fill="none" stroke="#111827" stroke-width="1.5" />
+          <line x1="${leftX}" y1="${midY}" x2="${rightX}" y2="${midY}" stroke="#111827" stroke-width="1.5" />
+          <circle cx="${leftX}" cy="${midY}" r="3.5" fill="#111827" />
+          <circle cx="${rightX}" cy="${midY}" r="3.5" fill="#111827" />
+
+          ${svgBattery(batX, topY)}
+          ${svgHorizComp(d.comp1, compX, midY, 16)}
+          ${svgHorizComp(d.comp2, compX, botY, 16)}
+
+          ${svgBraceTop(batX, topY - 18, 32)}
+          ${svgVarText(batX, topY - 33, 'V', '1', v1Str, 'middle')}
+
+          ${svgBraceTop(compX, midY - 21, 22)}
+          ${svgVarText(compX, midY - 35, 'V', '2', v2Str, 'middle')}
+
+          ${svgBraceTop(compX, botY - 20, 22)}
+          ${svgVarText(compX, botY - 34, 'V', '3', v3Str, 'middle')}
+
+          ${svgCurrentArrow(leftX, 105, 'down')}
+          ${svgVarText(leftX - 10, 110, 'I', '1', i1Str, 'end')}
+
+          ${svgCurrentArrow(122, midY, 'right')}
+          ${svgVarText(122, midY - 11, 'I', '2', i2Str, 'middle')}
+
+          ${svgCurrentArrow(122, botY, 'right')}
+          ${svgVarText(122, botY + 23, 'I', '3', i3Str, 'middle')}
+
+          ${svgCurrentArrow(rightX, 105, 'up')}
+          ${svgVarText(rightX + 10, 110, 'I', '4', i4Str, 'start')}
+        </svg>
+      `;
+    }
+
+    function renderDiagramC(d) {
+      const topY = 62, botY = 186;
+
+      const v1Str = d.givenVoltage === 'V1' ? `${d.V1} V` : '';
+      const v2Str = d.givenVoltage === 'V2' ? `${d.V2} V` : '';
+      const v3Str = d.givenVoltage === 'V3' ? `${d.V3} V` : '';
+
+      const i1Str = d.givenCurrent === 'I1' ? `${d.I1} A` : '';
+      const i2Str = d.givenCurrent === 'I2' ? `${d.I2} A` : '';
+      const i3Str = d.givenCurrent === 'I3' ? `${d.I3} A` : '';
+
+      if (d.bulbCount === 2) {
+        const leftX = 78, rightX = 262, batX = 170;
+        const b1X = 128, b2X = 212;
+        return `
+          <svg viewBox="0 0 340 232" class="w-full h-auto select-none">
+            <polyline points="${batX - 15},${topY} ${leftX},${topY} ${leftX},${botY} ${rightX},${botY} ${rightX},${topY} ${batX + 15},${topY}"
+                      fill="none" stroke="#111827" stroke-width="1.5" />
+            ${svgBattery(batX, topY)}
+            ${svgBulb(b1X, botY, 16)}
+            ${svgBulb(b2X, botY, 16)}
+
+            ${svgBraceTop(batX, topY - 18, 32)}
+            ${svgVarText(batX, topY - 33, 'V', '1', v1Str, 'middle')}
+
+            ${svgBraceTop(b1X, botY - 21, 20)}
+            ${svgVarText(b1X, botY - 35, 'V', '2', v2Str, 'middle')}
+
+            ${svgBraceTop(b2X, botY - 21, 20)}
+            ${svgVarText(b2X, botY - 35, 'V', '3', v3Str, 'middle')}
+
+            ${svgCurrentArrow(leftX, 124, 'down')}
+            ${svgVarText(leftX - 10, 129, 'I', '1', i1Str, 'end')}
+
+            ${svgCurrentArrow(170, botY, 'right')}
+            ${svgVarText(170, botY + 23, 'I', '2', i2Str, 'middle')}
+
+            ${svgCurrentArrow(rightX, 124, 'up')}
+            ${svgVarText(rightX + 10, 129, 'I', '3', i3Str, 'start')}
+          </svg>
+        `;
+      }
+
+      // 3 Identical Bulbs in Series — widened so V2, V3, V4 never collide
+      const leftX = 76, rightX = 294, batX = 185;
+      const b1X = 116, b2X = 185, b3X = 254;
+      const v4Str = d.givenVoltage === 'V4' ? `${d.V4} V` : '';
+      const i4Str = d.givenCurrent === 'I4' ? `${d.I4} A` : '';
+
+      return `
+        <svg viewBox="0 0 370 232" class="w-full h-auto select-none">
+          <polyline points="${batX - 15},${topY} ${leftX},${topY} ${leftX},${botY} ${rightX},${botY} ${rightX},${topY} ${batX + 15},${topY}"
+                    fill="none" stroke="#111827" stroke-width="1.5" />
+          ${svgBattery(batX, topY)}
+          ${svgBulb(b1X, botY, 15)}
+          ${svgBulb(b2X, botY, 15)}
+          ${svgBulb(b3X, botY, 15)}
+
+          ${svgBraceTop(batX, topY - 18, 32)}
+          ${svgVarText(batX, topY - 33, 'V', '1', v1Str, 'middle')}
+
+          ${svgBraceTop(b1X, botY - 20, 17)}
+          ${svgVarText(b1X, botY - 34, 'V', '2', v2Str, 'middle')}
+
+          ${svgBraceTop(b2X, botY - 20, 17)}
+          ${svgVarText(b2X, botY - 34, 'V', '3', v3Str, 'middle')}
+
+          ${svgBraceTop(b3X, botY - 20, 17)}
+          ${svgVarText(b3X, botY - 34, 'V', '4', v4Str, 'middle')}
+
+          ${svgCurrentArrow(leftX, 124, 'down')}
+          ${svgVarText(leftX - 10, 129, 'I', '1', i1Str, 'end')}
+
+          ${svgCurrentArrow(150.5, botY, 'right')}
+          ${svgVarText(150.5, botY + 23, 'I', '2', i2Str, 'middle')}
+
+          ${svgCurrentArrow(219.5, botY, 'right')}
+          ${svgVarText(219.5, botY + 23, 'I', '3', i3Str, 'middle')}
+
+          ${svgCurrentArrow(rightX, 124, 'up')}
+          ${svgVarText(rightX + 10, 129, 'I', '4', i4Str, 'start')}
+        </svg>
+      `;
+    }
+
+    function renderDiagramD(d) {
+      // 3-Branch Parallel Circuit with generous vertical & horizontal separation
+      const leftX = 88, rightX = 262, topY = 60, b1Y = 140, b2Y = 216, b3Y = 292;
+      const batX = 175, compX = 192;
+
+      const v1Str = d.givenVoltage === 'V1' ? `${d.V1} V` : '';
+      const v2Str = d.givenVoltage === 'V2' ? `${d.V2} V` : '';
+      const v3Str = d.givenVoltage === 'V3' ? `${d.V3} V` : '';
+      const v4Str = d.givenVoltage === 'V4' ? `${d.V4} V` : '';
+
+      const i1Str = d.givenCurrents.includes('I1') ? `${d.I1} A` : '';
+      const i2Str = d.givenCurrents.includes('I2') ? `${d.I2} A` : '';
+      const i3Str = d.givenCurrents.includes('I3') ? `${d.I3} A` : '';
+      const i4Str = d.givenCurrents.includes('I4') ? `${d.I4} A` : '';
+      const i5Str = d.givenCurrents.includes('I5') ? `${d.I5} A` : '';
+
+      return `
+        <svg viewBox="0 0 340 330" class="w-full h-auto select-none">
+          <polyline points="${batX - 15},${topY} ${leftX},${topY} ${leftX},${b3Y} ${rightX},${b3Y} ${rightX},${topY} ${batX + 15},${topY}"
+                    fill="none" stroke="#111827" stroke-width="1.5" />
+          <line x1="${leftX}" y1="${b1Y}" x2="${rightX}" y2="${b1Y}" stroke="#111827" stroke-width="1.5" />
+          <line x1="${leftX}" y1="${b2Y}" x2="${rightX}" y2="${b2Y}" stroke="#111827" stroke-width="1.5" />
+
+          <!-- Junction dots -->
+          <circle cx="${leftX}" cy="${b1Y}" r="3.4" fill="#111827" />
+          <circle cx="${rightX}" cy="${b1Y}" r="3.4" fill="#111827" />
+          <circle cx="${leftX}" cy="${b2Y}" r="3.4" fill="#111827" />
+          <circle cx="${rightX}" cy="${b2Y}" r="3.4" fill="#111827" />
+
+          ${svgBattery(batX, topY)}
+          ${svgHorizComp(d.branchTypes[0], compX, b1Y, 15)}
+          ${svgHorizComp(d.branchTypes[1], compX, b2Y, 15)}
+          ${svgHorizComp(d.branchTypes[2], compX, b3Y, 15)}
+
+          ${svgBraceTop(batX, topY - 18, 32)}
+          ${svgVarText(batX, topY - 33, 'V', '1', v1Str, 'middle')}
+
+          ${svgBraceTop(compX, b1Y - 19, 21)}
+          ${svgVarText(compX, b1Y - 33, 'V', '2', v2Str, 'middle')}
+
+          ${svgBraceTop(compX, b2Y - 19, 21)}
+          ${svgVarText(compX, b2Y - 33, 'V', '3', v3Str, 'middle')}
+
+          ${svgBraceTop(compX, b3Y - 19, 21)}
+          ${svgVarText(compX, b3Y - 33, 'V', '4', v4Str, 'middle')}
+
+          ${svgCurrentArrow(leftX, 100, 'down')}
+          ${svgVarText(leftX - 10, 105, 'I', '1', i1Str, 'end')}
+
+          ${svgCurrentArrow(124, b1Y, 'right')}
+          ${svgVarText(124, b1Y - 11, 'I', '2', i2Str, 'middle')}
+
+          ${svgCurrentArrow(124, b2Y, 'right')}
+          ${svgVarText(124, b2Y - 11, 'I', '3', i3Str, 'middle')}
+
+          ${svgCurrentArrow(124, b3Y, 'right')}
+          ${svgVarText(124, b3Y + 23, 'I', '4', i4Str, 'middle')}
+
+          ${svgCurrentArrow(rightX, 100, 'up')}
+          ${svgVarText(rightX + 10, 105, 'I', '5', i5Str, 'start')}
+        </svg>
+      `;
+    }
+
+    function renderDiagramE(d) {
+      // Series-Parallel Combination:
+      // Widened viewBox (0 0 385 275), V2 placed OUTSIDE on the left of the series resistor,
+      // and parallel block shifted right (x=155..315) so nothing can ever overlap inside.
+      const leftX = 95, splitX = 155, rightX = 315, topY = 62, midY = 154, botY = 232;
+      const batX = 205, resY = 147, parX = 248;
+
+      const v1Str = d.givenVoltages.includes('V1') ? `${d.V1} V` : '';
+      const v2Str = d.givenVoltages.includes('V2') ? `${d.V2} V` : '';
+      const v3Str = d.givenVoltages.includes('V3') ? `${d.V3} V` : '';
+      const v4Str = d.givenVoltages.includes('V4') ? `${d.V4} V` : '';
+
+      const i1Str = d.givenCurrents.includes('I1') ? `${d.I1} A` : '';
+      const i2Str = d.givenCurrents.includes('I2') ? `${d.I2} A` : '';
+      const i3Str = d.givenCurrents.includes('I3') ? `${d.I3} A` : '';
+      const i4Str = d.givenCurrents.includes('I4') ? `${d.I4} A` : '';
+
+      return `
+        <svg viewBox="0 0 385 275" class="w-full h-auto select-none">
+          <!-- Main loop -->
+          <polyline points="${batX - 15},${topY} ${leftX},${topY} ${leftX},${botY} ${rightX},${botY} ${rightX},${topY} ${batX + 15},${topY}"
+                    fill="none" stroke="#111827" stroke-width="1.5" />
+          <!-- Parallel upper branch from splitX to rightX -->
+          <line x1="${splitX}" y1="${midY}" x2="${rightX}" y2="${midY}" stroke="#111827" stroke-width="1.5" />
+          <line x1="${splitX}" y1="${midY}" x2="${splitX}" y2="${botY}" stroke="#111827" stroke-width="1.5" />
+
+          <!-- Junction dots -->
+          <circle cx="${splitX}" cy="${botY}" r="3.4" fill="#111827" />
+          <circle cx="${rightX}" cy="${midY}" r="3.4" fill="#111827" />
+
+          ${svgBattery(batX, topY)}
+          ${svgResistorVertical(leftX, resY, 15, 40)}
+          ${svgBulb(parX, midY, 16)}
+          ${svgResistorHorizontal(parX, botY, 40, 15)}
+
+          ${svgBraceTop(batX, topY - 18, 32)}
+          ${svgVarText(batX, topY - 33, 'V', '1', v1Str, 'middle')}
+
+          <!-- V2 placed cleanly to the LEFT of the left vertical resistor -->
+          ${svgBraceLeft(leftX - 13, resY, 23)}
+          ${svgVarText(leftX - 27, resY + 5, 'V', '2', v2Str, 'end')}
+
+          ${svgBraceTop(parX, midY - 20, 21)}
+          ${svgVarText(parX, midY - 34, 'V', '3', v3Str, 'middle')}
+
+          ${svgBraceTop(parX, botY - 13, 22)}
+          ${svgVarText(parX, botY - 27, 'V', '4', v4Str, 'middle')}
+
+          <!-- Currents -->
+          ${svgCurrentArrow(135, topY, 'left')}
+          ${svgVarText(135, topY - 12, 'I', '1', i1Str, 'middle')}
+
+          ${svgCurrentArrow(188, midY, 'right')}
+          ${svgVarText(188, midY - 11, 'I', '2', i2Str, 'middle')}
+
+          ${svgCurrentArrow(188, botY, 'right')}
+          ${svgVarText(188, botY + 23, 'I', '3', i3Str, 'middle')}
+
+          ${svgCurrentArrow(rightX, 108, 'up')}
+          ${svgVarText(rightX + 10, 113, 'I', '4', i4Str, 'start')}
+        </svg>
+      `;
+    }
+
+    function renderDiagramF(d) {
+      // 3 Distinct Components in Series:
+      // V2 placed outside on the LEFT, V4 placed outside on the RIGHT, V3 centered on bottom bulb
+      const leftX = 96, rightX = 274, topY = 62, botY = 204;
+      const batX = 185, sideY = 133, bulbX = 185;
+
+      const v1Str = d.givenVoltages.includes('V1') ? `${d.V1} V` : '';
+      const v2Str = d.givenVoltages.includes('V2') ? `${d.V2} V` : '';
+      const v3Str = d.givenVoltages.includes('V3') ? `${d.V3} V` : '';
+      const v4Str = d.givenVoltages.includes('V4') ? `${d.V4} V` : '';
+
+      const i1Str = d.givenCurrent === 'I1' ? `${d.I1} A` : '';
+      const i2Str = d.givenCurrent === 'I2' ? `${d.I2} A` : '';
+      const i3Str = d.givenCurrent === 'I3' ? `${d.I3} A` : '';
+
+      return `
+        <svg viewBox="0 0 370 245" class="w-full h-auto select-none">
+          <polyline points="${batX - 15},${topY} ${leftX},${topY} ${leftX},${botY} ${rightX},${botY} ${rightX},${topY} ${batX + 15},${topY}"
+                    fill="none" stroke="#111827" stroke-width="1.5" />
+
+          ${svgBattery(batX, topY)}
+          ${svgResistorVertical(leftX, sideY, 15, 40)}
+          ${svgBulb(bulbX, botY, 17)}
+          ${svgResistorVertical(rightX, sideY, 15, 40)}
+
+          ${svgBraceTop(batX, topY - 18, 32)}
+          ${svgVarText(batX, topY - 33, 'V', '1', v1Str, 'middle')}
+
+          <!-- V2 outside left -->
+          ${svgBraceLeft(leftX - 13, sideY, 23)}
+          ${svgVarText(leftX - 27, sideY + 5, 'V', '2', v2Str, 'end')}
+
+          ${svgBraceTop(bulbX, botY - 21, 21)}
+          ${svgVarText(bulbX, botY - 35, 'V', '3', v3Str, 'middle')}
+
+          <!-- V4 outside right -->
+          ${svgBraceRight(rightX + 13, sideY, 23)}
+          ${svgVarText(rightX + 27, sideY + 5, 'V', '4', v4Str, 'start')}
+
+          ${svgCurrentArrow(126, topY, 'left')}
+          ${svgVarText(126, topY - 12, 'I', '1', i1Str, 'middle')}
+
+          ${svgCurrentArrow(128, botY, 'right')}
+          ${svgVarText(128, botY + 23, 'I', '2', i2Str, 'middle')}
+
+          ${svgCurrentArrow(rightX, 82, 'up')}
+          ${svgVarText(rightX + 10, 86, 'I', '3', i3Str, 'start')}
+        </svg>
+      `;
+    }
+
+    function renderDiagramG(d) {
+      // Identical Parallel Bulbs (2 or 3)
+      if (d.bulbCount === 2) {
+        return renderDiagramB({
+          comp1: 'bulb',
+          comp2: 'bulb',
+          V1: d.V1, V2: d.V2, V3: d.V3,
+          I1: d.I1, I2: d.I2, I3: d.I3, I4: d.I4,
+          givenVoltage: d.givenVoltage,
+          givenCurrents: [d.givenCurrent]
+        });
+      }
+      return renderDiagramD({
+        branchTypes: ['bulb', 'bulb', 'bulb'],
+        V1: d.V1, V2: d.V2, V3: d.V3, V4: d.V4,
+        I1: d.I1, I2: d.I2, I3: d.I3, I4: d.I4, I5: d.I5,
+        givenVoltage: d.givenVoltage,
+        givenCurrents: [d.givenCurrent]
+      });
+    }
+
+    function renderCircuitSVG(circuit) {
+      switch (circuit.type) {
+        case 'A': return renderDiagramA(circuit);
+        case 'B': return renderDiagramB(circuit);
+        case 'C': return renderDiagramC(circuit);
+        case 'D': return renderDiagramD(circuit);
+        case 'E': return renderDiagramE(circuit);
+        case 'F': return renderDiagramF(circuit);
+        case 'G': return renderDiagramG(circuit);
+        default: return renderDiagramA(circuit);
+      }
+    }
+
+    /* =========================================================================
+       ANSWER LINES & WORKSHEET MARKUP RENDERER
+       ========================================================================= */
+
+    function renderAnswerRows(circuitLetter, unknowns, isDuplicate = false) {
+      return unknowns.map(item => {
+        const inputKey = `${circuitLetter}_${item.key}`;
+        const inputId = isDuplicate ? `dup_${inputKey}` : inputKey;
+        const userVal = state.userInputs[inputKey] ?? '';
+        const parsedUser = parseFloat(userVal);
+        const isCorrect = !isNaN(parsedUser) && Math.abs(parsedUser - item.value) < 0.01;
+
+        let statusBorder = 'border-gray-700';
+        let statusBg = 'bg-transparent';
+        let markBadge = '';
+
+        if (state.isChecked && !state.showAnswerKey && !isDuplicate) {
+          if (isCorrect) {
+            statusBorder = 'border-emerald-600';
+            statusBg = 'bg-emerald-50/70';
+            markBadge = `<span class="text-xs font-bold text-emerald-700 ml-1">(1) ✓</span>`;
+          } else {
+            statusBorder = 'border-red-600';
+            statusBg = 'bg-red-50/70';
+            markBadge = `<span class="text-xs font-bold text-red-600 ml-1">(0) ✗</span>`;
+          }
+        }
+
+        if (state.showAnswerKey) {
+          return `
+            <div class="flex items-end text-lg">
+              <span class="textbook-serif w-11 text-right pr-2 select-none">
+                <i class="italic">${item.label}</i><sub class="text-xs">${item.sub}</sub> =
+              </span>
+              <div class="flex-1 border-b border-gray-800 pb-0.5 flex items-center">
+                <span class="teacher-badge" title="Teacher Answer Key">
+                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z" clip-rule="evenodd" />
+                  </svg>
+                </span>
+                <span class="teacher-red text-base sm:text-lg tracking-wide">
+                  ${item.value} ${item.unit} (1)
+                </span>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="flex items-end text-lg">
+            <label for="${inputId}" class="textbook-serif w-11 text-right pr-2 select-none cursor-pointer">
+              <i class="italic">${item.label}</i><sub class="text-xs">${item.sub}</sub> =
+            </label>
+            <div class="flex-1 border-b ${statusBorder} ${statusBg} rounded-t px-1.5 pb-0.5 flex items-center justify-between transition-colors">
+              <input
+                id="${inputId}"
+                data-key="${inputKey}"
+                type="number"
+                step="any"
+                inputmode="decimal"
+                value="${isDuplicate ? '' : userVal}"
+                placeholder=""
+                aria-label="${item.label}${item.sub} in ${item.unit}"
+                class="student-input w-full bg-transparent text-center font-medium text-gray-900 focus:outline-none text-base sm:text-lg"
+                ${isDuplicate ? 'tabindex="-1"' : ''}
+              />
+              <span class="textbook-serif text-base text-gray-700 pl-1 select-none">${item.unit}</span>
+              ${markBadge}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buildWorksheetInnerHTML(totalMarks, isDuplicate = false) {
+      const cardsHtml = state.circuits.map(c => {
+        const noteHtml = c.note
+          ? `<div class="w-full max-w-[260px] mt-1 mb-2 text-left"><p class="circuit-note textbook-serif text-lg text-gray-900">${c.note}</p></div>`
+          : '';
+        const stepsHtml = state.showSteps && !isDuplicate
+          ? `<div class="explanation-box w-full max-w-[290px] mt-4 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed">
+               <p class="font-semibold text-slate-900 mb-1">Worked Solution (${c.letter}):</p>
+               <ul class="list-disc pl-4 space-y-1">
+                 ${c.steps.map(s => `<li>${s}</li>`).join('')}
+               </ul>
+             </div>`
+          : '';
+
+        return `
+          <section class="flex flex-col items-center">
+            <div class="w-full flex justify-start pl-2 sm:pl-4">
+              <span class="circuit-letter font-bold text-lg sm:text-xl text-gray-900">${c.letter}</span>
+            </div>
+            <div class="circuit-svg-wrap w-full max-w-[330px] flex justify-center my-1">
+              ${renderCircuitSVG(c)}
+            </div>
+            ${noteHtml}
+            <div class="answer-rows-wrap w-full max-w-[260px] ${c.note ? '' : 'mt-3'} space-y-2.5">
+              ${renderAnswerRows(c.letter, c.unknowns, isDuplicate)}
+            </div>
+            ${stepsHtml}
+          </section>
+        `;
+      }).join('');
+
+      return `
+        <!-- Print-only Student Name/Date Header -->
+        <div class="print-meta-bar hidden print:flex justify-between items-center border-b border-gray-400 pb-3 mb-5 text-sm">
+          <div><strong>Name:</strong> _______________________________</div>
+          <div><strong>Class:</strong> ______________</div>
+          <div><strong>Date:</strong> ______________</div>
+        </div>
+
+        <!-- Textbook Question Header -->
+        <div class="question-header flex items-start gap-4 mb-6">
+          <span class="question-num font-bold text-xl sm:text-2xl text-gray-900 select-none">1</span>
+          <h2 class="question-title textbook-serif text-xl sm:text-2xl text-gray-900 leading-snug">
+            In each of the following circuits, find the unknown currents and voltages.
+            <span class="ml-1.5 font-normal">(${totalMarks} marks)</span>
+          </h2>
+        </div>
+
+        <!-- Dynamic Responsive Circuit Grid -->
+        <div class="circuit-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10 items-start">
+          ${cardsHtml}
+        </div>
+      `;
+    }
+
+    function updatePrintLayoutClasses() {
+      const pageStyle = document.getElementById('printPageStyle');
+      const cutDivider = document.getElementById('printCutDivider');
+      const dupSheet = document.getElementById('duplicateSheet');
+
+      if (state.printLayout === 'two') {
+        document.body.classList.add('print-two-up');
+        document.body.classList.toggle('print-six-circuits', state.circuits.length > 3);
+        pageStyle.textContent = `
+          @media print {
+            @page {
+              size: A4 portrait;
+              margin: 7mm 9mm;
+            }
+          }
+        `;
+        cutDivider.className = 'hidden print:flex print-cut-divider max-w-6xl mx-auto';
+        dupSheet.className = 'hidden print:block print-sheet max-w-6xl mx-auto bg-white p-6 sm:p-10';
+      } else {
+        document.body.classList.remove('print-two-up', 'print-six-circuits');
+        pageStyle.textContent = `
+          @media print {
+            @page {
+              size: A4 landscape;
+              margin: 10mm;
+            }
+          }
+        `;
+        cutDivider.className = 'hidden';
+        dupSheet.className = 'hidden';
+      }
+    }
+
+    /**
+     * Master UI render function
+     */
+    function renderApp() {
+      const totalMarks = state.circuits.reduce((acc, c) => acc + c.unknowns.length, 0);
+
+      // Update Preset Badge
+      const badge = document.getElementById('presetBadge');
+      if (state.isOriginal) {
+        badge.textContent = 'Original Textbook Preset';
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200';
+      } else {
+        const modeNames = {
+          classic: 'Classic 3-Circuit Set',
+          extended: 'Extended 6-Circuit Set',
+          challenge: 'Mixed Challenge Set'
+        };
+        badge.textContent = modeNames[state.mode] || 'Randomized Set';
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+      }
+
+      // Render primary worksheet and (if 2-per-A4) the duplicate print worksheet
+      document.getElementById('primarySheet').innerHTML = buildWorksheetInnerHTML(totalMarks, false);
+      document.getElementById('duplicateSheet').innerHTML = state.printLayout === 'two'
+        ? buildWorksheetInnerHTML(totalMarks, true)
+        : '';
+
+      updatePrintLayoutClasses();
+
+      // Update Toggle Button Labels
+      document.getElementById('toggleKeyLabel').textContent = state.showAnswerKey ? 'Hide Answer Key' : 'Show Answer Key';
+      document.getElementById('toggleStepsLabel').textContent = state.showSteps ? 'Hide Worked Solutions' : 'Show Worked Solutions';
+
+      // Bind input listeners on primary sheet only
+      document.querySelectorAll('#primarySheet .student-input').forEach(input => {
+        input.addEventListener('input', (e) => {
+          state.userInputs[e.target.dataset.key] = e.target.value;
+          if (state.isChecked) {
+            state.isChecked = false;
+            document.getElementById('scoreDisplay').classList.add('hidden');
+            document.getElementById('scoreDisplay').classList.remove('flex');
+          }
+        });
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            checkStudentAnswers();
+          }
+        });
+      });
+    }
+
+    /**
+     * Evaluates all blanks across all active circuits and displays score.
+     */
+    function checkStudentAnswers() {
+      if (state.showAnswerKey) {
+        state.showAnswerKey = false;
+      }
+
+      let score = 0;
+      let total = 0;
+
+      state.circuits.forEach(c => {
+        c.unknowns.forEach(item => {
+          total += 1;
+          const val = parseFloat(state.userInputs[`${c.letter}_${item.key}`]);
+          if (!isNaN(val) && Math.abs(val - item.value) < 0.01) {
+            score += 1;
+          }
+        });
+      });
+
+      state.isChecked = true;
+      renderApp();
+
+      const scoreDisplay = document.getElementById('scoreDisplay');
+      const scoreValue = document.getElementById('scoreValue');
+      const scoreMessage = document.getElementById('scoreMessage');
+
+      scoreDisplay.classList.remove('hidden');
+      scoreDisplay.classList.add('flex');
+      scoreValue.textContent = `${score} / ${total} marks`;
+
+      if (score === total) {
+        scoreValue.className = 'text-base font-bold text-emerald-700';
+        scoreMessage.className = 'text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
+        scoreMessage.textContent = 'Full Marks!';
+      } else if (score >= Math.ceil(total * 0.6)) {
+        scoreValue.className = 'text-base font-bold text-indigo-700';
+        scoreMessage.className = 'text-xs font-semibold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800';
+        scoreMessage.textContent = 'Good Effort!';
+      } else {
+        scoreValue.className = 'text-base font-bold text-amber-700';
+        scoreMessage.className = 'text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800';
+        scoreMessage.textContent = 'Review Rules & Retry';
+      }
+    }
+
+    function triggerNewGeneration() {
+      state.isOriginal = false;
+      state.circuits = generateWorksheetByMode(state.mode);
+      state.userInputs = {};
+      state.isChecked = false;
+      document.getElementById('scoreDisplay').classList.add('hidden');
+      document.getElementById('scoreDisplay').classList.remove('flex');
+      renderApp();
+    }
+
+    // Event Listeners
+    document.getElementById('modeSelect').addEventListener('change', (e) => {
+      state.mode = e.target.value;
+      triggerNewGeneration();
+    });
+
+    document.getElementById('printLayoutSelect').addEventListener('change', (e) => {
+      state.printLayout = e.target.value;
+      renderApp();
+    });
+
+    document.getElementById('btnNewSet').addEventListener('click', triggerNewGeneration);
+
+    document.getElementById('btnOriginal').addEventListener('click', () => {
+      state.isOriginal = true;
+      state.mode = 'classic';
+      document.getElementById('modeSelect').value = 'classic';
+      state.circuits = JSON.parse(JSON.stringify(ORIGINAL_CIRCUITS));
+      state.userInputs = {};
+      state.isChecked = false;
+      document.getElementById('scoreDisplay').classList.add('hidden');
+      document.getElementById('scoreDisplay').classList.remove('flex');
+      renderApp();
+    });
+
+    document.getElementById('btnToggleKey').addEventListener('click', () => {
+      state.showAnswerKey = !state.showAnswerKey;
+      renderApp();
+    });
+
+    document.getElementById('btnCheck').addEventListener('click', checkStudentAnswers);
+
+    document.getElementById('btnClear').addEventListener('click', () => {
+      state.userInputs = {};
+      state.isChecked = false;
+      document.getElementById('scoreDisplay').classList.add('hidden');
+      document.getElementById('scoreDisplay').classList.remove('flex');
+      renderApp();
+    });
+
+    document.getElementById('btnToggleSteps').addEventListener('click', () => {
+      state.showSteps = !state.showSteps;
+      renderApp();
+    });
+
+    document.getElementById('btnPrint').addEventListener('click', () => {
+      window.print();
+    });
+
+    // Initialize with Original Textbook Preset
+    window.addEventListener('DOMContentLoaded', () => {
+      state.circuits = JSON.parse(JSON.stringify(ORIGINAL_CIRCUITS));
+      renderApp();
+    });
+  </script>
+</body>
+</html>
