@@ -6,13 +6,14 @@
   <title>PDF 閱改卷器（支援中文字型與多頁加總）</title>
   <style>
     :root { --bg: #0f172a; --panel: #1e293b; --card: #334155; --text: #f8fafc; --accent: #38bdf8; --ok: #22c55e; --warn: #f59e0b; }
-    * { box-sizing: border-box; }
+* { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; }
     header { display: flex; gap: 10px; align-items: center; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid #334155; flex-wrap: wrap; }
     button, input { font: inherit; border-radius: 6px; border: 1px solid #475569; padding: 6px 10px; font-size: 13px; }
     button { background: var(--card); color: var(--text); cursor: pointer; }
     button:hover { filter: brightness(1.1); }
     button.primary { background: var(--accent); color: #0f172a; border: none; font-weight: 600; }
+    button.active-tool { outline: 2px solid var(--accent); }
     .file-btn { display: inline-flex; align-items: center; gap: 6px; background: #0f172a; border: 1px dashed #64748b; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; }
     .file-btn input { display: none; }
     .badge { font-size: 12px; color: #94a3b8; }
@@ -26,7 +27,7 @@
     .canvas-wrap { position: relative; box-shadow: 0 12px 32px rgba(0,0,0,.45); background: #fff; }
     canvas { display: block; }
     .overlay { position: absolute; inset: 0; cursor: crosshair; }
-    .stamp { position: absolute; transform: translate(-50%, -50%); font-weight: 700; font-size: 26px; pointer-events: none; user-select: none; }
+    .stamp { position: absolute; transform: translate(-50%, -50%); font-weight: 700; font-size: 26px; line-height: 1; pointer-events: none; user-select: none; }
     .stamp.check { color: #16a34a; }
     .stamp.cross { color: #dc2626; }
     .inspector { background: var(--panel); padding: 14px; border-left: 1px solid #334155; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
@@ -66,7 +67,7 @@
         <canvas id="pdfCanvas"></canvas>
         <div class="overlay" id="overlay"></div>
       </div>
-      <p id="emptyHint" style="color:#94a3b8;margin-top:80px;">請先上傳 PDF 考卷；若需在匯出 PDF 顯示中文，請一併上傳本機中文字型（如 NotoSansTC-Regular.ttf）</p>
+      <p id="emptyHint" style="color:#94a3b8;margin-top:80px;">請先上傳 PDF 考卷（全程於本機瀏覽器處理，不會上傳至網路）；若需在匯出 PDF 顯示中文，請一併上傳本機中文字型（如 NotoSansTC-Regular.ttf）</p>
     </main>
 
     <aside class="inspector">
@@ -96,7 +97,7 @@
       </label>
 
       <div class="row">
-        <button id="toolCheck" style="flex:1;">戳章：✓</button>
+        <button id="toolCheck" class="active-tool" style="flex:1;">戳章：✓</button>
         <button id="toolCross" style="flex:1;">戳章：✗</button>
         <button id="clearStamps">清除</button>
       </div>
@@ -115,14 +116,13 @@
 
   <script type="module">
     import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.min.mjs';
-    import { PDFDocument, StandardFonts, rgb } from 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm';
+    import { PDFDocument, StandardFonts, rgb, degrees } from 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm';
     import fontkit from 'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/+esm';
 
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.worker.min.mjs';
 
     let pdfBytes = null;
     let customFontBytes = null;
-    let customFontName = '';
     let pdfDoc = null;
     let totalPages = 0;
     let currentPage = 1;
@@ -131,17 +131,16 @@
 
     const el = id => document.getElementById(id);
 
-    // 載入中文字型
+    // 載入中文字型（純本機讀取）
     el('fontInput').addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
       customFontBytes = new Uint8Array(await file.arrayBuffer());
-      customFontName = file.name;
       el('fontStatus').textContent = `字型：已載入 ${file.name}`;
       el('fontStatus').classList.add('ok');
     });
 
-    // 載入 PDF
+    // 載入 PDF（純本機讀取）
     el('pdfInput').addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -236,6 +235,7 @@
         type: stampTool
       });
       renderStamps();
+      renderThumbs();
     });
 
     function renderStamps() {
@@ -277,7 +277,6 @@
       const summaries = computeStudentSummaries();
       const summaryMap = new Map(summaries.map(s => [s.name, s]));
 
-      // 更新姓名自動補全清單
       const dl = el('studentSuggestions');
       dl.innerHTML = '';
       summaries.forEach(s => {
@@ -286,7 +285,6 @@
         dl.appendChild(opt);
       });
 
-      // 更新目前學生跨頁合計
       const curName = records[currentPage - 1]?.studentName.trim();
       if (curName && summaryMap.has(curName)) {
         const s = summaryMap.get(curName);
@@ -296,7 +294,6 @@
         el('currentStudentBox').textContent = '目前學生跨頁合計：-';
       }
 
-      // 更新全班總分平均
       const scoredStudents = summaries.filter(s => s.scoredPages > 0);
       const avg = scoredStudents.length
         ? (scoredStudents.reduce((a, b) => a + b.totalScore, 0) / scoredStudents.length).toFixed(1)
@@ -313,11 +310,23 @@
       });
     }
 
+    function setStampTool(tool) {
+      stampTool = tool;
+      el('toolCheck').classList.toggle('active-tool', tool === 'check');
+      el('toolCross').classList.toggle('active-tool', tool === 'cross');
+    }
+
     el('prevPage').onclick = () => goToPage(currentPage - 1);
     el('nextPage').onclick = () => goToPage(currentPage + 1);
-    el('toolCheck').onclick = () => (stampTool = 'check');
-    el('toolCross').onclick = () => (stampTool = 'cross');
-    el('clearStamps').onclick = () => { if (records[currentPage - 1]) { records[currentPage - 1].stamps = []; renderStamps(); renderThumbs(); } };
+    el('toolCheck').onclick = () => setStampTool('check');
+    el('toolCross').onclick = () => setStampTool('cross');
+    el('clearStamps').onclick = () => {
+      if (records[currentPage - 1]) {
+        records[currentPage - 1].stamps = [];
+        renderStamps();
+        renderThumbs();
+      }
+    };
 
     document.addEventListener('keydown', (e) => {
       if (e.altKey && e.key === 'ArrowRight') goToPage(currentPage + 1);
@@ -325,7 +334,8 @@
     });
 
     function downloadCsv(filename, rows) {
-      const csv = '\uFEFF' + rows.map(row => row.map(v => `"${String(v ?? '').replaceAll('"', '""')}"`).join(',')).join('\n');
+      const csv = '\uFEFF' + rows.map(row => row.map(v => `"${String(v ?? '').replaceAll('"', '""')}"`).join(',')).join('
+');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
       a.download = filename;
@@ -345,85 +355,4 @@
     el('exportSummaryCsv').onclick = () => {
       const rows = [['學生姓名', '作答頁數', '頁碼清單', '跨頁總分']];
       computeStudentSummaries().forEach(s => {
-        rows.push([s.name, s.pages.length, s.pages.join('; '), s.totalScore]);
-      });
-      downloadCsv('學生總分彙整.csv', rows);
-    };
-
-    // 匯出批改版 PDF（使用 @pdf-lib/fontkit 嵌入中文字型）
-    el('exportPdf').onclick = async () => {
-      if (!pdfBytes) return;
-      const doc = await PDFDocument.load(pdfBytes);
-      let activeFont;
-      let hasCjkFont = false;
-
-      if (customFontBytes) {
-        doc.registerFontkit(fontkit);
-        activeFont = await doc.embedFont(customFontBytes, { subset: true });
-        hasCjkFont = true;
-      } else {
-        activeFont = await doc.embedFont(StandardFonts.HelveticaBold);
-      }
-
-      const pages = doc.getPages();
-      const maxScore = el('defaultMaxScore').value || '100';
-      const summaryMap = new Map(computeStudentSummaries().map(s => [s.name, s]));
-
-      records.forEach((r, i) => {
-        const page = pages[i];
-        const { width, height } = page.getSize();
-        const s = r.studentName ? summaryMap.get(r.studentName) : null;
-        const isMultiPage = s && s.pages.length > 1;
-
-        let label;
-        if (hasCjkFont) {
-          const scorePart = r.score === '' ? '未評分' : `${r.score}/${maxScore}`;
-          const totalPart = isMultiPage ? `（總分：${s.totalScore}）` : '';
-          label = `姓名：${r.studentName || '未命名'}｜本頁：${scorePart}${totalPart}`;
-        } else {
-          const asciiName = /^[\x20-\x7E]+$/.test(r.studentName) ? r.studentName : `Page ${r.page}`;
-          const totalPart = isMultiPage ? ` | Total: ${s.totalScore}` : '';
-          label = `${asciiName} | Score: ${r.score === '' ? '-' : r.score}/${maxScore}${totalPart}`;
-        }
-
-        // 在右上角加上淺色底框與文字
-        const fontSize = 11;
-        const textWidth = activeFont.widthOfTextAtSize(label, fontSize);
-        const boxX = Math.max(16, width - textWidth - 28);
-        const boxY = height - 32;
-
-        page.drawRectangle({
-          x: boxX - 6, y: boxY - 5, width: textWidth + 12, height: fontSize + 10,
-          color: rgb(0.95, 0.98, 1), borderColor: rgb(0.08, 0.35, 0.75), borderWidth: 0.8
-        });
-        page.drawText(label, {
-          x: boxX, y: boxY, size: fontSize, font: activeFont, color: rgb(0.08, 0.35, 0.75)
-        });
-
-        // 寫入備註（若有中文字型則完整顯示）
-        if (r.note && hasCjkFont) {
-          page.drawText(`評語：${r.note}`, {
-            x: 24, y: 18, size: 10, font: activeFont, color: rgb(0.25, 0.25, 0.25)
-          });
-        }
-
-        // 繪製戳章
-        r.stamps.forEach(st => {
-          const sx = st.x * width;
-          const sy = (1 - st.y) * height;
-          page.drawText(st.type === 'check' ? 'V' : 'X', {
-            x: sx, y: sy, size: 18, font: activeFont,
-            color: st.type === 'check' ? rgb(0.1, 0.65, 0.3) : rgb(0.85, 0.15, 0.15)
-          });
-        });
-      });
-
-      const out = await doc.save();
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([out], { type: 'application/pdf' }));
-      a.download = '已批改考卷_中文版.pdf';
-      a.click();
-    };
-  </script>
-</body>
-</html>
+        rows.push([s.name,
